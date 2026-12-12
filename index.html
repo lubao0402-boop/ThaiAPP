@@ -1,0 +1,2029 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0F766E" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>泰好用 2.0｜曼谷旅遊小幫手</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Google Fonts: Inter, Noto Sans TC, Noto Sans Thai -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Sans+Thai:wght@500;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg-warm: #F8F7F4;
+      --teal-main: #0F766E;
+      --orange-accent: #F97316;
+    }
+    html {
+      font-size: 16px;
+    }
+    html.large-font {
+      font-size: 18px;
+    }
+    body {
+      font-family: 'Inter', 'Noto Sans TC', 'Noto Sans Thai', sans-serif;
+      background-color: #E5E7EB;
+      color: #1E293B;
+      -webkit-tap-highlight-color: transparent;
+      overscroll-behavior-y: none;
+    }
+    .font-thai {
+      font-family: 'Noto Sans Thai', sans-serif;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    .pb-safe {
+      padding-bottom: calc(5.5rem + env(safe-area-inset-bottom));
+    }
+    .bottom-nav-safe {
+      padding-bottom: calc(0.5rem + env(safe-area-inset-bottom));
+    }
+    #zoom-viewport, #zoom-fs-viewport {
+      touch-action: none;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-orange-200">
+
+  <!-- 手機版型主容器 -->
+  <div id="app-shell" class="w-full max-w-md mx-auto min-h-screen bg-[#F8F7F4] shadow-2xl relative flex flex-col">
+
+    <!-- 頂部固定導覽列 -->
+    <header class="sticky top-0 z-30 bg-[#0F766E] text-white px-4 py-3.5 shadow-md flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-[#F97316] text-white flex items-center justify-center shadow-sm font-black text-lg ring-2 ring-orange-300/60">
+          泰
+        </div>
+        <div>
+          <h1 class="text-base font-black leading-tight tracking-wide">泰好用 2.0</h1>
+          <p class="text-[11px] text-teal-100 font-medium">曼谷自由行隨身小幫手</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <button onclick="openSettingsModal()" aria-label="設定"
+          class="flex items-center gap-1.5 bg-teal-800/80 hover:bg-teal-900 active:scale-95 transition px-3 py-2 rounded-xl border border-teal-600/60 text-xs font-bold shadow-sm">
+          <i data-lucide="settings" class="w-4 h-4 text-orange-300"></i>
+          <span>設定</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- 主內容區 -->
+    <main class="flex-1 px-4 pt-4 pb-safe overflow-x-hidden">
+
+      <!-- ========================================================= -->
+      <!-- TAB 1 (預設首頁): 行程 (Itinerary Timeline)               -->
+      <!-- ========================================================= -->
+      <section id="tab-itinerary" class="space-y-4">
+        <!-- 旅程標題與新增按鈕 -->
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <h2 class="text-lg font-black text-slate-900 leading-tight">2027 曼谷自由行（試用範本）</h2>
+            <p class="text-xs text-slate-500 mt-0.5">試用範本，可隨時編輯或日後匯入正式表單</p>
+          </div>
+          <button onclick="openItineraryModal()"
+            class="shrink-0 px-3 py-2 bg-[#F97316] hover:bg-orange-600 active:scale-95 text-white rounded-xl text-xs font-bold shadow-sm flex items-center gap-1 transition">
+            <i data-lucide="plus" class="w-4 h-4"></i>
+            <span>新增行程</span>
+          </button>
+        </div>
+
+        <!-- Day 1 ~ Day 4 切換膠囊 -->
+        <div id="day-pills" class="grid grid-cols-4 gap-2">
+          <!-- 由 JS 生成 -->
+        </div>
+
+        <!-- 當日副標 -->
+        <div id="day-subtitle-bar" class="bg-teal-50 border border-teal-200/80 rounded-2xl px-3.5 py-2.5 flex items-center justify-between">
+          <span id="day-subtitle-text" class="text-xs font-bold text-teal-900"></span>
+          <span id="day-item-count" class="text-[11px] font-bold text-teal-700 bg-white px-2 py-0.5 rounded-lg border border-teal-200"></span>
+        </div>
+
+        <!-- 行程卡片時間軸 -->
+        <div id="itinerary-list" class="space-y-3">
+          <!-- 由 JS 生成 -->
+        </div>
+
+        <!-- 可收合：常用旅遊連結 -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <button onclick="toggleLinksBox()" class="w-full px-4 py-3.5 flex items-center justify-between text-left">
+            <span class="flex items-center gap-2 font-bold text-sm text-slate-800">
+              <i data-lucide="link" class="w-4 h-4 text-[#0F766E]"></i>
+              <span>常用旅遊連結（入境卡／路線圖／寄放）</span>
+            </span>
+            <i id="links-chevron" data-lucide="chevron-down" class="w-4 h-4 text-slate-400 transition-transform"></i>
+          </button>
+          <div id="links-box-content" class="hidden px-4 pb-4 pt-1 border-t border-slate-100 grid grid-cols-2 gap-2">
+            <a href="https://tdac.immigration.go.th/arrival-card/#/home" target="_blank" rel="noopener"
+              class="p-3 bg-orange-50 hover:bg-orange-100 border border-orange-200 rounded-xl flex items-center gap-2 transition">
+              <i data-lucide="file-check" class="w-4 h-4 text-[#F97316] shrink-0"></i>
+              <span class="text-xs font-bold text-slate-800">TDAC 電子入境卡</span>
+            </a>
+            <a href="https://www.bts.co.th/eng/routemap.html" target="_blank" rel="noopener"
+              class="p-3 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-xl flex items-center gap-2 transition">
+              <i data-lucide="map" class="w-4 h-4 text-emerald-700 shrink-0"></i>
+              <span class="text-xs font-bold text-slate-800">BTS 官方路線圖</span>
+            </a>
+            <a href="https://metro.bemplc.co.th/Fare-Calculation" target="_blank" rel="noopener"
+              class="p-3 bg-blue-50 hover:bg-blue-100 border border-blue-200 rounded-xl flex items-center gap-2 transition">
+              <i data-lucide="ticket" class="w-4 h-4 text-blue-700 shrink-0"></i>
+              <span class="text-xs font-bold text-slate-800">MRT 票價查詢</span>
+            </a>
+            <a href="https://www.lockbox-th.com/en/location" target="_blank" rel="noopener"
+              class="p-3 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-xl flex items-center gap-2 transition">
+              <i data-lucide="luggage" class="w-4 h-4 text-slate-700 shrink-0"></i>
+              <span class="text-xs font-bold text-slate-800">Lockbox 行李寄放</span>
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- TAB 2: 交通 (極簡進出站點選擇器 + BFS 離線最短路徑)        -->
+      <!-- ========================================================= -->
+      <section id="tab-transit" class="hidden space-y-4">
+        <!-- 進出站選擇卡片 -->
+        <div class="bg-white rounded-3xl p-4 border border-slate-200 shadow-sm space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="font-black text-slate-900 text-sm flex items-center gap-2">
+              <i data-lucide="navigation" class="w-4 h-4 text-[#0F766E]"></i>
+              <span>曼谷軌道交通速查（離線可用）</span>
+            </h2>
+            <button onclick="resetTransitSelection()" class="text-xs font-bold text-slate-400 hover:text-slate-600">清除</button>
+          </div>
+
+          <div class="relative space-y-2.5">
+            <!-- 出發站 -->
+            <div class="bg-[#F8F7F4] p-3 rounded-2xl border border-slate-200">
+              <label class="text-[11px] font-bold text-teal-800 block mb-1">出發站（從哪裡上車）</label>
+              <select id="transit-origin" onchange="computeAndRenderRoute()"
+                class="w-full bg-transparent text-sm font-bold text-slate-900 focus:outline-none">
+                <option value="">-- 請選擇出發站 --</option>
+              </select>
+            </div>
+
+            <!-- 圓形互換按鈕 -->
+            <button onclick="swapTransitStations()" aria-label="起終點互換"
+              class="absolute right-4 top-1/2 -translate-y-1/2 z-10 w-10 h-10 rounded-full bg-[#F97316] hover:bg-orange-600 active:scale-90 text-white shadow-md flex items-center justify-center border-2 border-white transition">
+              <i data-lucide="arrow-up-down" class="w-5 h-5"></i>
+            </button>
+
+            <!-- 目的地 -->
+            <div class="bg-[#F8F7F4] p-3 rounded-2xl border border-slate-200">
+              <label class="text-[11px] font-bold text-orange-700 block mb-1">目的地（要在哪站下車）</label>
+              <select id="transit-dest" onchange="computeAndRenderRoute()"
+                class="w-full bg-transparent text-sm font-bold text-slate-900 focus:outline-none">
+                <option value="">-- 請選擇目的地 --</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- 5 個常用一鍵快捷路線膠囊 -->
+          <div class="space-y-1.5 pt-1">
+            <p class="text-[11px] font-bold text-slate-500">⚡ 常用一鍵快捷路線：</p>
+            <div class="flex flex-wrap gap-1.5">
+              <button onclick="quickRoute('ARL_A1', 'ARL_A8')" class="px-2.5 py-1.5 bg-rose-50 hover:bg-rose-100 text-rose-800 border border-rose-200 rounded-xl text-xs font-bold transition">BKK機場 → Phaya Thai</button>
+              <button onclick="quickRoute('BTS_N2', 'BTS_CEN')" class="px-2.5 py-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 rounded-xl text-xs font-bold transition">Phaya Thai → Siam</button>
+              <button onclick="quickRoute('BTS_CEN', 'BTS_E4')" class="px-2.5 py-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 rounded-xl text-xs font-bold transition">Siam → Asok</button>
+              <button onclick="quickRoute('BTS_E1', 'BTS_E5')" class="px-2.5 py-1.5 bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200 rounded-xl text-xs font-bold transition">Chit Lom → EmSphere</button>
+              <button onclick="quickRoute('BTS_E4', 'ARL_A1')" class="px-2.5 py-1.5 bg-orange-50 hover:bg-orange-100 text-orange-800 border border-orange-200 rounded-xl text-xs font-bold transition">Asok → BKK機場</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 尚未選擇時的清爽引導 -->
+        <div id="transit-empty-state" class="bg-white/70 border border-dashed border-slate-300 rounded-3xl p-8 text-center space-y-2.5">
+          <div class="w-12 h-12 rounded-2xl bg-teal-50 text-[#0F766E] flex items-center justify-center mx-auto">
+            <i data-lucide="train-front" class="w-6 h-6"></i>
+          </div>
+          <p class="text-sm font-bold text-slate-700">選擇出發站與目的地</p>
+          <p class="text-xs text-slate-500 leading-relaxed">
+            系統將自動幫你計算最短路線、<br/>超大字顯示<strong>搭乘方向、月台編號、轉乘方式與出口地標</strong>。
+          </p>
+        </div>
+
+        <!-- 動態展開的專屬搭車詳情卡 -->
+        <div id="transit-result-card" class="hidden space-y-3">
+          <!-- 由 JS 動態生成 -->
+        </div>
+
+        <!-- 芭達雅交通提醒按鈕 -->
+        <button onclick="openPattayaModal()"
+          class="w-full py-3.5 px-4 bg-white hover:bg-orange-50 border border-orange-200 rounded-2xl shadow-sm flex items-center justify-between transition active:scale-[0.99]">
+          <span class="flex items-center gap-2.5 text-sm font-bold text-slate-800">
+            <span class="w-8 h-8 rounded-xl bg-orange-100 text-[#F97316] flex items-center justify-center">🏖️</span>
+            <span>查詢芭達雅交通提醒（大巴／包車／10銖雙條車）</span>
+          </span>
+          <i data-lucide="chevron-right" class="w-4 h-4 text-orange-500"></i>
+        </button>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- TAB 3: 點餐 (AI 掃菜單 + 離線放大鏡 + 泰文大字報)          -->
+      <!-- ========================================================= -->
+      <section id="tab-order" class="hidden space-y-4">
+        <!-- 三個子頁籤 -->
+        <div class="grid grid-cols-3 bg-slate-200/80 p-1 rounded-2xl text-xs font-bold">
+          <button onclick="switchOrderSubTab('ai')" id="order-btn-ai" class="py-2.5 rounded-xl transition bg-white text-[#0F766E] shadow-sm">AI 掃菜單</button>
+          <button onclick="switchOrderSubTab('zoom')" id="order-btn-zoom" class="py-2.5 rounded-xl transition text-slate-600">離線放大鏡</button>
+          <button onclick="switchOrderSubTab('cards')" id="order-btn-cards" class="py-2.5 rounded-xl transition text-slate-600">點餐大字報</button>
+        </div>
+
+        <!-- 子頁籤 A: AI 掃菜單 -->
+        <div id="order-sub-ai" class="space-y-3.5">
+          <div class="bg-white rounded-3xl p-4 border border-slate-200 shadow-sm space-y-3">
+            <div class="flex items-start gap-3">
+              <div class="w-10 h-10 rounded-xl bg-teal-50 text-[#0F766E] flex items-center justify-center shrink-0">
+                <i data-lucide="scan-text" class="w-5 h-5"></i>
+              </div>
+              <div>
+                <h3 class="font-black text-slate-900 text-sm">拍下菜單，AI 翻成中文點餐單</h3>
+                <p class="text-xs text-slate-500 mt-0.5">勾選想吃的菜與份數，一鍵放大泰文原名給店員看！</p>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2.5">
+              <label class="flex items-center justify-center gap-2 bg-[#0F766E] hover:bg-teal-800 active:scale-95 text-white py-3 rounded-xl font-bold text-sm cursor-pointer shadow-sm transition">
+                <i data-lucide="camera" class="w-4 h-4"></i>
+                <span>拍菜單</span>
+                <input type="file" accept="image/*" capture="environment" class="hidden" onchange="handleAiMenuUpload(event)" />
+              </label>
+              <label class="flex items-center justify-center gap-2 bg-[#F97316] hover:bg-orange-600 active:scale-95 text-white py-3 rounded-xl font-bold text-sm cursor-pointer shadow-sm transition">
+                <i data-lucide="image" class="w-4 h-4"></i>
+                <span>從相簿選</span>
+                <input type="file" accept="image/*" class="hidden" onchange="handleAiMenuUpload(event)" />
+              </label>
+            </div>
+
+            <!-- 預覽圖 -->
+            <div id="ai-menu-preview-wrap" class="hidden relative rounded-2xl overflow-hidden border border-slate-200 bg-slate-100">
+              <img id="ai-menu-preview" class="w-full max-h-52 object-contain mx-auto" alt="菜單預覽" />
+              <button onclick="clearAiMenu()" class="absolute top-2 right-2 bg-slate-900/75 text-white p-1.5 rounded-full">
+                <i data-lucide="x" class="w-4 h-4"></i>
+              </button>
+            </div>
+
+            <!-- Loading -->
+            <div id="ai-menu-loading" class="hidden py-6 text-center space-y-2">
+              <div class="w-8 h-8 border-4 border-teal-200 border-t-[#0F766E] rounded-full animate-spin mx-auto"></div>
+              <p class="text-sm font-bold text-teal-800">AI 正在辨識並翻譯菜單...</p>
+              <p class="text-xs text-slate-500">約需 3～6 秒，請稍候</p>
+            </div>
+
+            <!-- 錯誤提示與導向離線放大鏡 -->
+            <div id="ai-menu-error" class="hidden bg-orange-50 border border-orange-200 rounded-2xl p-3 text-xs text-orange-900 space-y-2">
+              <p id="ai-menu-error-msg" class="font-bold"></p>
+              <div class="flex gap-2">
+                <button onclick="openSettingsModal()" class="px-3 py-1.5 bg-white border border-orange-300 rounded-lg font-bold text-orange-800">去設定 API Key</button>
+                <button onclick="switchOrderSubTab('zoom')" class="px-3 py-1.5 bg-[#F97316] text-white rounded-lg font-bold">改用離線放大鏡</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 辨識結果菜色列表 -->
+          <div id="ai-menu-results" class="space-y-2.5 pb-16"></div>
+
+          <!-- 浮動點餐看板按鈕 -->
+          <div id="ai-order-bar" class="hidden fixed bottom-20 left-1/2 -translate-x-1/2 w-[calc(100%-2rem)] max-w-[26rem] z-20">
+            <button onclick="openOrderSummaryModal()"
+              class="w-full bg-[#F97316] hover:bg-orange-600 active:scale-95 text-white font-black py-3.5 px-5 rounded-2xl shadow-xl flex items-center justify-between border-2 border-orange-300 transition">
+              <span class="flex items-center gap-2 text-sm">
+                <i data-lucide="utensils" class="w-5 h-5"></i>
+                <span id="ai-order-count-text">放大給店員看</span>
+              </span>
+              <span class="bg-slate-950/90 text-orange-300 text-xs px-2.5 py-1 rounded-lg">全螢幕看板</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 子頁籤 B: 離線放大鏡 -->
+        <div id="order-sub-zoom" class="hidden space-y-3">
+          <div class="bg-white rounded-3xl p-4 border border-slate-200 shadow-sm space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <h3 class="font-black text-slate-900 text-sm">免網路菜單放大鏡</h3>
+                <p class="text-xs text-slate-500">拍下菜單後放大對準想點的菜，一鍵鎖定全螢幕</p>
+              </div>
+              <label class="bg-[#0F766E] text-white px-3.5 py-2 rounded-xl text-xs font-bold cursor-pointer flex items-center gap-1.5 shrink-0 active:scale-95">
+                <i data-lucide="camera" class="w-4 h-4"></i>
+                <span>拍照/選圖</span>
+                <input type="file" accept="image/*" capture="environment" class="hidden" onchange="handleZoomImageUpload(event)" />
+              </label>
+            </div>
+
+            <!-- 畫布區 -->
+            <div id="zoom-viewport" class="relative w-full h-72 bg-slate-900 rounded-2xl overflow-hidden flex items-center justify-center border border-slate-300">
+              <p id="zoom-placeholder" class="text-slate-400 text-xs text-center px-6 leading-relaxed">
+                點右上角拍下菜單或從相簿選擇<br/>即可手指拖曳移動、拉桿放大（1x～5x）
+              </p>
+              <img id="zoom-image" class="hidden max-w-none select-none pointer-events-none origin-center" alt="放大菜單" />
+              <div id="zoom-badge-overlay" class="hidden absolute bottom-2 left-2 right-2 bg-[#F97316]/95 text-white px-3 py-2 rounded-xl shadow-lg text-center">
+                <p id="zoom-badge-thai" class="font-thai font-extrabold text-xl leading-tight"></p>
+                <p id="zoom-badge-zh" class="text-[11px] font-bold opacity-90"></p>
+              </div>
+            </div>
+
+            <!-- 縮放控制列 -->
+            <div class="flex items-center gap-3">
+              <i data-lucide="zoom-in" class="w-4 h-4 text-slate-500 shrink-0"></i>
+              <input id="zoom-slider" type="range" min="1" max="5" step="0.1" value="1"
+                class="flex-1 accent-[#0F766E]" oninput="updateZoomTransform()" />
+              <span id="zoom-level-text" class="text-xs font-bold text-slate-700 w-9 text-right">1.0x</span>
+            </div>
+
+            <!-- 快速貼紙 -->
+            <div class="flex flex-wrap gap-1.5">
+              <button onclick="setZoomBadge('เอาอันนี้ 1 ที่ (×1)', '這個要 1 份')" class="px-2.5 py-1.5 bg-teal-50 text-teal-800 border border-teal-200 rounded-xl text-xs font-bold">×1</button>
+              <button onclick="setZoomBadge('เอาอันนี้ 2 ที่ (×2)', '這個要 2 份')" class="px-2.5 py-1.5 bg-teal-50 text-teal-800 border border-teal-200 rounded-xl text-xs font-bold">×2</button>
+              <button onclick="setZoomBadge('ไม่เผ็ด (不要辣)', '不要辣')" class="px-2.5 py-1.5 bg-orange-50 text-orange-800 border border-orange-200 rounded-xl text-xs font-bold">不要辣</button>
+              <button onclick="setZoomBadge('ไม่ใส่ผักชี (不要香菜)', '不要香菜')" class="px-2.5 py-1.5 bg-orange-50 text-orange-800 border border-orange-200 rounded-xl text-xs font-bold">不要香菜</button>
+              <button onclick="setZoomBadge('', '')" class="px-2.5 py-1.5 bg-slate-100 text-slate-500 rounded-xl text-xs font-bold">清除標籤</button>
+            </div>
+
+            <button onclick="openZoomFullscreen()"
+              class="w-full py-3 bg-[#F97316] hover:bg-orange-600 active:scale-95 text-white font-black rounded-xl text-sm shadow-sm flex items-center justify-center gap-2 transition">
+              <i data-lucide="lock" class="w-4 h-4"></i>
+              <span>鎖定畫面並全螢幕給店員看</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 子頁籤 C: 點餐大字報 -->
+        <div id="order-sub-cards" class="hidden space-y-3.5">
+          <div class="flex items-center justify-between gap-2">
+            <div id="phrase-filters" class="flex gap-2 overflow-x-auto no-scrollbar pb-1 flex-1"></div>
+            <button onclick="openAddPhraseModal()" title="新增自訂大字卡"
+              class="px-3 py-2 bg-[#F97316] text-white rounded-xl shadow-sm shrink-0 active:scale-95 text-xs font-bold flex items-center gap-1">
+              <i data-lucide="plus" class="w-4 h-4"></i> 新增
+            </button>
+          </div>
+          <p class="text-xs text-slate-500 px-1">💡 點擊任一張卡片即彈出「全螢幕超大泰文＋中文諧音＋泰語朗讀」。</p>
+          <div id="phrases-grid" class="grid grid-cols-2 gap-2.5"></div>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- TAB 4: 工具 (匯率計算機 + 中泰翻譯 + 行前打包清單)          -->
+      <!-- ========================================================= -->
+      <section id="tab-tools" class="hidden space-y-4">
+
+        <!-- 1. 泰銖 ⇄ 台幣 匯率計算機 -->
+        <div class="bg-white rounded-3xl p-4 border border-slate-200 shadow-sm space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="font-black text-slate-900 text-sm flex items-center gap-2">
+              <i data-lucide="coins" class="w-4 h-4 text-[#F97316]"></i>
+              <span>泰銖 ⇄ 台幣 匯率計算機</span>
+            </h2>
+            <div class="flex items-center gap-1 text-xs text-slate-500">
+              <span>1฿ =</span>
+              <input id="tool-rate-input" type="number" step="0.01"
+                class="w-16 px-1.5 py-0.5 border border-slate-300 rounded-lg text-center font-bold text-[#0F766E]"
+                onchange="updateExchangeRate(this.value)" />
+              <span>TWD</span>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <div class="bg-[#F8F7F4] p-3 rounded-2xl border border-slate-200">
+              <label class="text-[11px] font-bold text-slate-500 block">泰銖 (THB ฿)</label>
+              <input id="tool-thb" type="number" inputmode="decimal" placeholder="0"
+                class="w-full bg-transparent text-2xl font-black text-slate-900 focus:outline-none mt-0.5"
+                oninput="convertCurrency('thb', this.value)" />
+            </div>
+            <div class="bg-teal-50 p-3 rounded-2xl border border-teal-200">
+              <label class="text-[11px] font-bold text-teal-700 block">台幣 (TWD $)</label>
+              <input id="tool-twd" type="number" inputmode="decimal" placeholder="0"
+                class="w-full bg-transparent text-2xl font-black text-teal-900 focus:outline-none mt-0.5"
+                oninput="convertCurrency('twd', this.value)" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-5 gap-1.5">
+            <button onclick="quickThb(100)" class="py-1.5 bg-slate-100 hover:bg-slate-200 rounded-xl text-xs font-bold">฿100</button>
+            <button onclick="quickThb(200)" class="py-1.5 bg-slate-100 hover:bg-slate-200 rounded-xl text-xs font-bold">฿200</button>
+            <button onclick="quickThb(500)" class="py-1.5 bg-slate-100 hover:bg-slate-200 rounded-xl text-xs font-bold">฿500</button>
+            <button onclick="quickThb(1000)" class="py-1.5 bg-slate-100 hover:bg-slate-200 rounded-xl text-xs font-bold">฿1000</button>
+            <button onclick="quickThb(2000)" class="py-1.5 bg-slate-100 hover:bg-slate-200 rounded-xl text-xs font-bold">฿2000</button>
+          </div>
+        </div>
+
+        <!-- 2. 中泰即時翻譯 -->
+        <div class="bg-white rounded-3xl p-4 border border-slate-200 shadow-sm space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="font-black text-slate-900 text-sm flex items-center gap-2">
+              <i data-lucide="languages" class="w-4 h-4 text-[#0F766E]"></i>
+              <span>中泰即時翻譯（AI＋語音）</span>
+            </h2>
+            <div class="flex bg-slate-100 p-0.5 rounded-lg text-[11px] font-bold">
+              <button id="gender-m" onclick="setPoliteGender('male')" class="px-2 py-1 rounded-md bg-[#0F766E] text-white">男 ครับ</button>
+              <button id="gender-f" onclick="setPoliteGender('female')" class="px-2 py-1 rounded-md text-slate-600">女 ค่ะ</button>
+            </div>
+          </div>
+
+          <div class="relative">
+            <textarea id="translate-input" rows="2" placeholder="輸入中文或點右側麥克風說話..."
+              class="w-full p-3 pr-12 bg-[#F8F7F4] border border-slate-200 rounded-2xl text-sm focus:outline-none focus:ring-2 focus:ring-[#0F766E]"></textarea>
+            <button onclick="startVoiceInput()" id="voice-input-btn" title="語音輸入"
+              class="absolute right-2.5 bottom-2.5 w-8 h-8 rounded-xl bg-white border border-slate-200 text-[#0F766E] flex items-center justify-center shadow-xs active:scale-90">
+              <i data-lucide="mic" class="w-4 h-4"></i>
+            </button>
+          </div>
+
+          <button onclick="runAiTranslate()" id="translate-submit-btn"
+            class="w-full bg-[#0F766E] hover:bg-teal-800 active:scale-95 text-white font-bold py-2.5 rounded-xl text-sm flex items-center justify-center gap-2 transition">
+            <span>翻譯成道地泰文</span>
+          </button>
+
+          <!-- 翻譯結果 -->
+          <div id="translate-result-card" class="hidden bg-teal-50/70 rounded-2xl p-3.5 border border-teal-200 space-y-2.5">
+            <div class="flex items-center justify-between text-xs text-teal-800">
+              <span class="font-bold">翻譯結果</span>
+              <button onclick="speakThai(currentTranslateResult.thai)" class="flex items-center gap-1 bg-white px-2.5 py-1 rounded-lg font-bold border border-teal-200">
+                <i data-lucide="volume-2" class="w-3.5 h-3.5"></i> 朗讀
+              </button>
+            </div>
+            <p id="translate-res-thai" class="font-thai text-2xl font-extrabold text-slate-900 leading-snug"></p>
+            <p id="translate-res-phonetic" class="text-xs text-orange-800 font-medium bg-orange-50 px-2.5 py-1 rounded-lg"></p>
+            <button onclick="openGiantModal({ mode: 'single', thai: currentTranslateResult.thai, zh: currentTranslateResult.zh, phonetic: currentTranslateResult.phonetic })"
+              class="w-full bg-[#F97316] text-white font-black py-2 rounded-xl text-xs flex items-center justify-center gap-1.5">
+              <i data-lucide="maximize-2" class="w-3.5 h-3.5"></i> 全螢幕放大給對方看
+            </button>
+          </div>
+
+          <!-- 離線點餐/旅遊常用關鍵字速查 -->
+          <div class="pt-1 border-t border-slate-100">
+            <p class="text-[11px] font-bold text-slate-500 mb-1.5">⚡ 離線常用關鍵字（點即放大）：</p>
+            <div class="flex flex-wrap gap-1.5">
+              <button onclick="openGiantModal({mode:'single', thai:'ห้องน้ำอยู่ไหน', zh:'廁所在哪裡', phonetic:'紅南 優 奶'})" class="px-2.5 py-1 bg-slate-100 rounded-lg text-xs font-bold text-slate-700">廁所在哪</button>
+              <button onclick="openGiantModal({mode:'single', thai:'เช็คบิลครับ', zh:'麻煩買單', phonetic:'Check bill 卡'})" class="px-2.5 py-1 bg-slate-100 rounded-lg text-xs font-bold text-slate-700">買單</button>
+              <button onclick="openGiantModal({mode:'single', thai:'อันนี้เท่าไหร่', zh:'這個多少錢', phonetic:'安尼 掏來'})" class="px-2.5 py-1 bg-slate-100 rounded-lg text-xs font-bold text-slate-700">多少錢</button>
+              <button onclick="openGiantModal({mode:'single', thai:'ขอใบเสร็จด้วยครับ', zh:'請給我收據 (Receipt)', phonetic:'口 拜賽 堆 卡'})" class="px-2.5 py-1 bg-slate-100 rounded-lg text-xs font-bold text-slate-700">要收據</button>
+              <button onclick="openGiantModal({mode:'single', thai:'ใส่กล่องกลับบ้าน', zh:'外帶打包 (Leftover)', phonetic:'賽 拱 嘎 辦'})" class="px-2.5 py-1 bg-slate-100 rounded-lg text-xs font-bold text-slate-700">打包外帶</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. 行前打包清單 Check List -->
+        <div class="bg-white rounded-3xl p-4 border border-slate-200 shadow-sm space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="font-black text-slate-900 text-sm flex items-center gap-2">
+              <i data-lucide="luggage" class="w-4 h-4 text-[#0F766E]"></i>
+              <span>行前打包清單</span>
+            </h2>
+            <button onclick="resetPackingList()" class="text-xs font-bold text-slate-400 hover:text-rose-600">一鍵重設</button>
+          </div>
+
+          <!-- 進度條 -->
+          <div class="space-y-1">
+            <div class="flex justify-between text-xs font-bold">
+              <span class="text-slate-600">打包完成度</span>
+              <span id="pack-progress-text" class="text-[#0F766E]">0 / 0 (0%)</span>
+            </div>
+            <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+              <div id="pack-progress-bar" class="h-full bg-[#F97316] transition-all duration-300 rounded-full" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <!-- 新增打包項目 -->
+          <div class="flex gap-1.5">
+            <select id="new-pack-cat" class="px-2 py-2 bg-[#F8F7F4] border border-slate-200 rounded-xl text-xs font-bold">
+              <option value="證件與金錢">證件</option>
+              <option value="3C 配件">3C</option>
+              <option value="常備藥品">藥品</option>
+              <option value="生活日用">日用</option>
+            </select>
+            <input id="new-pack-input" type="text" placeholder="新增打包項目..."
+              class="flex-1 px-3 py-2 bg-[#F8F7F4] border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-[#0F766E]"
+              onkeydown="if(event.key==='Enter') addPackingItem()" />
+            <button onclick="addPackingItem()" class="px-3.5 py-2 bg-[#0F766E] text-white rounded-xl text-xs font-bold active:scale-95">新增</button>
+          </div>
+
+          <!-- 分類清單容器 -->
+          <div id="packing-list-container" class="space-y-3"></div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- 底部固定 4 主導覽分頁 -->
+    <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md bg-white/95 backdrop-blur-md border-t border-slate-200 grid grid-cols-4 pt-2 bottom-nav-safe z-30 shadow-[0_-4px_20px_rgba(0,0,0,0.06)]">
+      <button onclick="switchTab('itinerary')" id="nav-itinerary" class="flex flex-col items-center gap-1 text-[#0F766E]">
+        <i data-lucide="calendar-days" class="w-5 h-5"></i>
+        <span class="text-[11px] font-bold">行程</span>
+      </button>
+      <button onclick="switchTab('transit')" id="nav-transit" class="flex flex-col items-center gap-1 text-slate-400">
+        <i data-lucide="train-front" class="w-5 h-5"></i>
+        <span class="text-[11px] font-bold">交通</span>
+      </button>
+      <button onclick="switchTab('order')" id="nav-order" class="flex flex-col items-center gap-1 text-slate-400">
+        <i data-lucide="utensils" class="w-5 h-5"></i>
+        <span class="text-[11px] font-bold">點餐</span>
+      </button>
+      <button onclick="switchTab('tools')" id="nav-tools" class="flex flex-col items-center gap-1 text-slate-400">
+        <i data-lucide="briefcase" class="w-5 h-5"></i>
+        <span class="text-[11px] font-bold">工具</span>
+      </button>
+    </nav>
+
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL: 新增 / 編輯行程                                     -->
+  <!-- ========================================================= -->
+  <div id="itinerary-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl space-y-3 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <h3 id="it-modal-title" class="font-black text-slate-900 text-base">新增行程</h3>
+        <button onclick="closeModal('itinerary-modal')" class="p-1.5 rounded-full bg-slate-100 text-slate-500"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <input type="hidden" id="it-edit-id" />
+      <div class="grid grid-cols-2 gap-2">
+        <div>
+          <label class="text-xs font-bold text-slate-600 block mb-1">日期</label>
+          <select id="it-day" class="w-full p-2.5 bg-[#F8F7F4] border border-slate-200 rounded-xl text-sm font-bold">
+            <option value="1">Day 1</option>
+            <option value="2">Day 2</option>
+            <option value="3">Day 3</option>
+            <option value="4">Day 4</option>
+          </select>
+        </div>
+        <div>
+          <label class="text-xs font-bold text-slate-600 block mb-1">時間</label>
+          <input id="it-time" type="text" placeholder="例如：14:30" class="w-full p-2.5 bg-[#F8F7F4] border border-slate-200 rounded-xl text-sm" />
+        </div>
+      </div>
+      <div>
+        <label class="text-xs font-bold text-slate-600 block mb-1">分類</label>
+        <select id="it-cat" class="w-full p-2.5 bg-[#F8F7F4] border border-slate-200 rounded-xl text-sm font-bold">
+          <option value="flight">✈️ 航班</option>
+          <option value="transit">🚆 交通</option>
+          <option value="food">🍜 美食</option>
+          <option value="shop">🛍️ 購物</option>
+          <option value="massage">💆 按摩</option>
+          <option value="hotel">🏨 住宿</option>
+        </select>
+      </div>
+      <div>
+        <label class="text-xs font-bold text-slate-600 block mb-1">景點／活動名稱</label>
+        <input id="it-title" type="text" placeholder="例如：Copper Beyond Buffet" class="w-full p-2.5 bg-[#F8F7F4] border border-slate-200 rounded-xl text-sm" />
+      </div>
+      <div>
+        <label class="text-xs font-bold text-slate-600 block mb-1">重點提示（樓層、出口、備註）</label>
+        <textarea id="it-note" rows="2" placeholder="例如：Gaysorn Amarin 3F，Chit Lom 站 2 號出口" class="w-full p-2.5 bg-[#F8F7F4] border border-slate-200 rounded-xl text-sm"></textarea>
+      </div>
+      <div>
+        <label class="text-xs font-bold text-slate-600 block mb-1">Google 地圖搜尋關鍵字（選填）</label>
+        <input id="it-map" type="text" placeholder="留空則自動用景點名稱搜尋" class="w-full p-2.5 bg-[#F8F7F4] border border-slate-200 rounded-xl text-sm" />
+      </div>
+      <div class="grid grid-cols-2 gap-2">
+        <div>
+          <label class="text-xs font-bold text-slate-600 block mb-1">搭車起站（選填）</label>
+          <select id="it-from" class="w-full p-2 bg-[#F8F7F4] border border-slate-200 rounded-xl text-xs">
+            <option value="">無</option>
+          </select>
+        </div>
+        <div>
+          <label class="text-xs font-bold text-slate-600 block mb-1">搭車終站（選填）</label>
+          <select id="it-to" class="w-full p-2 bg-[#F8F7F4] border border-slate-200 rounded-xl text-xs">
+            <option value="">無</option>
+          </select>
+        </div>
+      </div>
+      <div class="flex gap-2 pt-2">
+        <button id="it-delete-btn" onclick="deleteItineraryItem()" class="hidden px-4 py-3 bg-rose-50 text-rose-600 font-bold rounded-xl text-sm">刪除</button>
+        <button onclick="saveItineraryItem()" class="flex-1 py-3 bg-[#0F766E] text-white font-bold rounded-xl text-sm">儲存行程</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL: 全螢幕泰文大字報 (Giant Display Modal)              -->
+  <!-- ========================================================= -->
+  <div id="giant-modal" class="hidden fixed inset-0 z-50 bg-slate-950 text-white flex flex-col justify-between p-5 transition-colors">
+    <div class="flex items-center justify-between">
+      <button onclick="toggleGiantTheme()" class="px-3.5 py-2 rounded-xl bg-white/15 text-xs font-bold flex items-center gap-1.5">
+        <i data-lucide="sun" class="w-4 h-4"></i>
+        <span id="giant-theme-label">切換白底黑字</span>
+      </button>
+      <button onclick="closeModal('giant-modal')" class="p-2.5 rounded-full bg-white/15">
+        <i data-lucide="x" class="w-6 h-6"></i>
+      </button>
+    </div>
+
+    <div class="flex-1 flex flex-col items-center justify-center text-center overflow-y-auto py-4 space-y-4">
+      <div id="giant-content-area" class="w-full space-y-4"></div>
+    </div>
+
+    <div class="space-y-3">
+      <div id="giant-mods-wrap" class="hidden space-y-1.5">
+        <p class="text-[11px] opacity-70 text-center">點選附加忌口條件（再點取消）：</p>
+        <div id="giant-mods-list" class="flex flex-wrap justify-center gap-1.5"></div>
+      </div>
+      <button onclick="speakGiantText()" class="w-full py-3.5 bg-[#F97316] text-white font-black rounded-2xl flex items-center justify-center gap-2 text-base shadow-lg active:scale-95">
+        <i data-lucide="volume-2" class="w-5 h-5"></i>
+        <span>朗讀泰文</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL: 離線放大鏡全螢幕鎖定檢視                             -->
+  <!-- ========================================================= -->
+  <div id="zoom-fs-modal" class="hidden fixed inset-0 z-50 bg-black flex flex-col">
+    <div class="p-3 flex items-center justify-between bg-black/80 text-white z-10">
+      <span class="text-xs font-bold flex items-center gap-1.5 text-orange-400">
+        <i data-lucide="lock" class="w-4 h-4"></i> 畫面已鎖定，可直接遞給店員看
+      </span>
+      <button onclick="closeModal('zoom-fs-modal')" class="px-3 py-1.5 bg-white/20 rounded-xl text-xs font-bold">關閉</button>
+    </div>
+    <div id="zoom-fs-viewport" class="flex-1 relative overflow-hidden flex items-center justify-center">
+      <img id="zoom-fs-image" class="max-w-none select-none pointer-events-none origin-center" alt="全螢幕菜單" />
+      <div id="zoom-fs-badge" class="hidden absolute bottom-6 left-4 right-4 bg-[#F97316] text-white p-4 rounded-2xl shadow-2xl text-center">
+        <p id="zoom-fs-badge-thai" class="font-thai text-3xl font-extrabold"></p>
+        <p id="zoom-fs-badge-zh" class="text-xs font-bold opacity-90 mt-1"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL: 芭達雅交通提醒                                      -->
+  <!-- ========================================================= -->
+  <div id="pattaya-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-md rounded-3xl p-5 shadow-2xl space-y-4 max-h-[85vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <h3 class="font-black text-slate-900 text-base">🏖️ 芭達雅交通速查</h3>
+        <button onclick="closeModal('pattaya-modal')" class="p-1.5 rounded-full bg-slate-100 text-slate-500"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div class="space-y-3 text-xs leading-relaxed">
+        <div class="bg-teal-50 border border-teal-200 rounded-2xl p-3.5 space-y-1">
+          <p class="font-black text-teal-900 text-sm">🚌 BKK 機場 ➔ 芭達雅大巴 / 包車</p>
+          <p class="text-slate-700">• <strong>機場大巴（Roong Reuang）：</strong>於 BKK 機場 1 樓 8 號門購票，約 143 泰銖、車程約 2 小時，停靠北/中/南芭達雅與中天海灘。</p>
+          <p class="text-slate-700">• <strong>預約包車（KKday / Klook / Bolt）：</strong>直接送到飯店門口最輕鬆，約 1,100～1,500 泰銖，車程約 1.5～2 小時。</p>
+        </div>
+        <div class="bg-orange-50 border border-orange-200 rounded-2xl p-3.5 space-y-1">
+          <p class="font-black text-orange-900 text-sm">🛻 市區 10 泰銖雙條車（Songthaew）口訣</p>
+          <p class="text-slate-700">• <strong>方向口訣：</strong>「看海往南（Beach Rd）、逛街往北（Second Rd）」。</p>
+          <p class="text-slate-700">• <strong>搭車三步驟：</strong>① 招手直接上車（<strong>千萬別問司機去哪</strong>，問了會變包車價） ② 快到站按車頂紅色下車鈴 ③ 下車走到副駕駛座給 <strong>10 泰銖</strong>硬幣即可！</p>
+        </div>
+        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5 space-y-1">
+          <p class="font-black text-slate-800 text-sm">📱 叫車 App 建議</p>
+          <p class="text-slate-700">芭達雅叫車首選 <strong>Bolt</strong>（通常比 Grab 便宜許多，建議付現金）與 <strong>Grab</strong> 交替比價。</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL: 新增自訂大字卡                                      -->
+  <!-- ========================================================= -->
+  <div id="add-phrase-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-sm rounded-3xl p-5 shadow-2xl space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 class="font-black text-slate-900">新增自訂大字卡</h3>
+        <button onclick="closeModal('add-phrase-modal')" class="p-1 text-slate-400"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <select id="new-ph-cat" class="w-full p-2.5 bg-[#F8F7F4] border border-slate-200 rounded-xl text-sm font-bold">
+        <option value="food">🍜 點餐忌口</option>
+        <option value="bill">🧾 買單飲品</option>
+        <option value="massage">💆 按摩溝通</option>
+        <option value="shop">🛍️ 逛街殺價</option>
+        <option value="help">🚕 問路求救</option>
+      </select>
+      <input id="new-ph-zh" type="text" placeholder="中文意思（例如：我要冰美式）" class="w-full p-2.5 bg-[#F8F7F4] border border-slate-200 rounded-xl text-sm" />
+      <input id="new-ph-thai" type="text" placeholder="泰文內容（例如：เอาอเมริกาโน่เย็นครับ）" class="w-full p-2.5 bg-[#F8F7F4] border border-slate-200 rounded-xl text-sm" />
+      <input id="new-ph-phonetic" type="text" placeholder="中文諧音（選填）" class="w-full p-2.5 bg-[#F8F7F4] border border-slate-200 rounded-xl text-sm" />
+      <button onclick="saveNewPhrase()" class="w-full py-3 bg-[#0F766E] text-white font-bold rounded-xl text-sm">加入大字報</button>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL: 設定 (API Key / 字體大小 / JSON 備份還原)            -->
+  <!-- ========================================================= -->
+  <div id="settings-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-sm rounded-3xl p-5 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="font-black text-slate-900 flex items-center gap-2">
+          <i data-lucide="settings" class="w-5 h-5 text-[#0F766E]"></i> App 設定與同步
+        </h3>
+        <button onclick="closeModal('settings-modal')" class="p-1.5 rounded-full bg-slate-100 text-slate-500"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+
+      <!-- 字體大小 -->
+      <div class="space-y-1.5">
+        <label class="text-xs font-bold text-slate-700 block">介面字體大小</label>
+        <div class="grid grid-cols-2 gap-2">
+          <button id="font-std-btn" onclick="setFontSizeMode('std')" class="py-2 rounded-xl text-xs font-bold border border-[#0F766E] bg-[#0F766E] text-white">標準字體</button>
+          <button id="font-lg-btn" onclick="setFontSizeMode('lg')" class="py-2 rounded-xl text-xs font-bold border border-slate-200 bg-slate-50 text-slate-700">長輩大字模式</button>
+        </div>
+      </div>
+
+      <!-- Gemini API Key -->
+      <div class="space-y-1.5">
+        <label class="text-xs font-bold text-slate-700 block">Gemini API Key（獨立部署用）</label>
+        <div class="flex gap-2">
+          <input id="custom-api-key" type="password" placeholder="留空即使用預覽環境內建額度"
+            class="flex-1 px-3 py-2 bg-[#F8F7F4] border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-[#0F766E]" />
+          <button onclick="saveCustomApiKey()" class="px-3.5 py-2 bg-slate-800 text-white rounded-xl text-xs font-bold">儲存</button>
+        </div>
+        <p class="text-[11px] text-slate-500 leading-relaxed">僅存於你的手機瀏覽器。未來放到 GitHub Pages 給兩人手機使用時，貼上免費 Gemini API Key 即可啟用 AI 掃菜單與翻譯。</p>
+      </div>
+
+      <!-- 備份與同步 -->
+      <div class="space-y-1.5 pt-2 border-t border-slate-100">
+        <label class="text-xs font-bold text-slate-700 block">兩人同步行程與清單（JSON 備份）</label>
+        <div class="grid grid-cols-2 gap-2">
+          <button onclick="exportUserData()" class="py-2.5 bg-teal-50 hover:bg-teal-100 text-[#0F766E] border border-teal-200 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5">
+            <i data-lucide="download" class="w-3.5 h-3.5"></i> 匯出備份檔
+          </button>
+          <label class="py-2.5 bg-orange-50 hover:bg-orange-100 text-[#F97316] border border-orange-200 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer">
+            <i data-lucide="upload" class="w-3.5 h-3.5"></i> 匯入還原
+            <input type="file" accept=".json" class="hidden" onchange="importUserData(event)" />
+          </label>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 輕量提示吐司 -->
+  <div id="toast" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-50 bg-slate-900/90 text-white text-xs font-bold px-4 py-2.5 rounded-full shadow-lg whitespace-nowrap"></div>
+
+  <!-- ========================================================= -->
+  <!-- JAVASCRIPT 核心邏輯與圖資                                  -->
+  <!-- ========================================================= -->
+  <script>
+    // =========================================================================
+    // 1. 預設四天行程試用範本
+    // =========================================================================
+    const DAY_SUBTITLES = {
+      1: 'Day 1｜抵達會合＆水門區',
+      2: 'Day 2｜Siam＆Chit Lom 經典日',
+      3: 'Day 3｜Asok＆Phrom Phong 商場日',
+      4: 'Day 4｜最後補貨＆返程'
+    };
+
+    const CAT_META = {
+      flight:  { label: '航班', bg: 'bg-sky-100 text-sky-800 border-sky-200', icon: 'plane' },
+      transit: { label: '交通', bg: 'bg-teal-100 text-teal-800 border-teal-200', icon: 'train-front' },
+      food:    { label: '美食', bg: 'bg-orange-100 text-orange-800 border-orange-200', icon: 'utensils' },
+      shop:    { label: '購物', bg: 'bg-pink-100 text-pink-800 border-pink-200', icon: 'shopping-bag' },
+      massage: { label: '按摩', bg: 'bg-purple-100 text-purple-800 border-purple-200', icon: 'sparkles' },
+      hotel:   { label: '住宿', bg: 'bg-amber-100 text-amber-900 border-amber-200', icon: 'bed' }
+    };
+
+    const DEFAULT_ITINERARY = [
+      // Day 1
+      { id: 'd1-1', day: 1, time: '14:30', cat: 'flight', title: 'BKK 素萬那普機場抵達', note: 'CI831 / JX745 陸續抵達，領行李後至 B1 層搭機場快線。', mapQuery: 'Suvarnabhumi Airport', from: 'ARL_A1', to: 'ARL_A8' },
+      { id: 'd1-2', day: 1, time: '16:00', cat: 'transit', title: '機場快線至 Phaya Thai ＆ 換匯', note: '搭 ARL 到底站 Phaya Thai（45฿），可順路在 Zimple 或水門 SuperRich 換泰銖。', mapQuery: 'Airport Rail Link Phaya Thai', from: 'ARL_A1', to: 'ARL_A8' },
+      { id: 'd1-3', day: 1, time: '17:30', cat: 'hotel', title: '水門區飯店 Check-in', note: 'Phaya Thai 會合後叫 Grab 進水門區飯店放行李，休息換輕便衣服。', mapQuery: 'Pratunam Bangkok' },
+      { id: 'd1-4', day: 1, time: '19:30', cat: 'massage', title: '泰式按摩 ＆ 夜市晚餐', note: '水門周邊吃海南雞飯或逛夜市，飯後按個 60～90 分鐘腳底舒緩搭機疲勞。', mapQuery: 'Pratunam Market Bangkok' },
+
+      // Day 2
+      { id: 'd2-1', day: 2, time: '10:30', cat: 'shop', title: 'Siam Paragon 逛街吹冷氣', note: 'BTS Siam 站 3 號出口直通，B1 美食街與伴手禮區很好逛。', mapQuery: 'Siam Paragon', from: 'BTS_E1', to: 'BTS_CEN' },
+      { id: 'd2-2', day: 2, time: '12:00', cat: 'food', title: 'Gaysorn Amarin 3F（Copper Beyond Buffet）', note: '記得提前報到！BTS Chit Lom 站 2 號出口走空橋直達。', mapQuery: 'Gaysorn Amarin Bangkok', from: 'BTS_CEN', to: 'BTS_E1' },
+      { id: 'd2-3', day: 2, time: '15:00', cat: 'shop', title: 'Big C Supercenter 採買零食', note: 'Ratchadamri 分店，Chit Lom 走 R-Walk 空橋即達，滿 2,000฿ 記得辦退稅。', mapQuery: 'Big C Supercenter Ratchadamri' },
+      { id: 'd2-4', day: 2, time: '17:30', cat: 'transit', title: '四面佛 ＆ 水門空橋散步', note: '從 Big C 散步回水門飯店放戰利品，沿路都有遮雨空橋。', mapQuery: 'Erawan Shrine Bangkok' },
+
+      // Day 3
+      { id: 'd3-1', day: 3, time: '11:00', cat: 'shop', title: 'Terminal 21 Asok（Pier 21 美食街）', note: 'BTS Asok 站 1 號出口直通，5F Pier 21 美食街超平價又乾淨。', mapQuery: 'Terminal 21 Asok', from: 'BTS_E1', to: 'BTS_E4' },
+      { id: 'd3-2', day: 3, time: '13:30', cat: 'food', title: 'EmQuartier（Thong Smith 船麵）', note: 'BTS Phrom Phong 站 1 號出口直通，必吃精品和牛船麵。', mapQuery: 'EmQuartier Bangkok', from: 'BTS_E4', to: 'BTS_E5' },
+      { id: 'd3-3', day: 3, time: '15:30', cat: 'shop', title: 'EmSphere 逛街吃甜點', note: 'Phrom Phong 站 6 號出口沿空橋走 5 分鐘，GM 樓美食甜點區超好買。', mapQuery: 'EMSPHERE Bangkok' },
+      { id: 'd3-4', day: 3, time: '18:30', cat: 'massage', title: '傍晚按摩放鬆', note: '在 Phrom Phong 或回 Asok 找間質感按摩館，徹底放鬆雙腳。', mapQuery: 'Health Land Asoke Bangkok', from: 'BTS_E5', to: 'BTS_E4' },
+
+      // Day 4
+      { id: 'd4-1', day: 4, time: '10:30', cat: 'hotel', title: '退房 ＆ 寄放行李（Terminal 21 1F Lockbox）', note: '退房後可將大行李寄放於 Terminal 21 1F Lockbox 或飯店櫃台。', mapQuery: 'Terminal 21 Asok', from: 'BTS_E1', to: 'BTS_E4' },
+      { id: 'd4-2', day: 4, time: '12:00', cat: 'food', title: '最後採買與輕鬆午餐', note: '把剩下的泰銖零錢花完，最後補齊伴手禮與藥妝。', mapQuery: 'Terminal 21 Asok' },
+      { id: 'd4-3', day: 4, time: '14:30', cat: 'transit', title: '搭捷運轉機場快線前往 BKK 機場', note: '從 Asok 轉 MRT Sukhumvit ➔ Phetchaburi ➔ ARL Makkasan 直達機場（或至 Phaya Thai 轉 ARL）。', mapQuery: 'Suvarnabhumi Airport', from: 'BTS_E4', to: 'ARL_A1' }
+    ];
+
+    // =========================================================================
+    // 2. 曼谷軌道交通完整圖資與 BFS 最短路徑引擎
+    // =========================================================================
+    const LINE_INFO = {
+      ARL:       { name: 'ARL 機場快線', color: 'bg-rose-600 text-white', light: 'bg-rose-50 text-rose-800 border-rose-200' },
+      BTS_LIGHT: { name: 'BTS 淺綠線 (Sukhumvit)', color: 'bg-emerald-600 text-white', light: 'bg-emerald-50 text-emerald-800 border-emerald-200' },
+      BTS_DARK:  { name: 'BTS 深綠線 (Silom)', color: 'bg-teal-900 text-white', light: 'bg-teal-50 text-teal-900 border-teal-200' },
+      MRT_BLUE:  { name: 'MRT 藍線', color: 'bg-blue-700 text-white', light: 'bg-blue-50 text-blue-800 border-blue-200' }
+    };
+
+    const STATIONS = {
+      // ARL
+      ARL_A1: { id: 'ARL_A1', code: 'A1', line: 'ARL', name: 'Suvarnabhumi 蘇凡納布機場', exits: ['B1 層：直接搭乘電梯上 4 樓出境大廳報到'] },
+      ARL_A6: { id: 'ARL_A6', code: 'A6', line: 'ARL', name: 'Makkasan 瑪卡薩', exits: ['空橋連通道：步行約 5 分鐘轉乘 MRT 藍線 Phetchaburi 站'] },
+      ARL_A7: { id: 'ARL_A7', code: 'A7', line: 'ARL', name: 'Ratchaprarop 拉查巴洛', exits: ['出站步行約 8 分鐘可達水門市場、彩虹雲霄酒店'] },
+      ARL_A8: { id: 'ARL_A8', code: 'A8', line: 'ARL', name: 'Phaya Thai 帕亞泰', exits: ['空橋直通：轉乘 BTS 淺綠線 Phaya Thai (N2)', '地面出口：周邊有平價按摩店與咖啡廳，適合叫 Grab 去水門'] },
+
+      // BTS Light Green (ordered North -> East)
+      BTS_N8:  { id: 'BTS_N8',  code: 'N8',  line: 'BTS_LIGHT', name: 'Mo Chit 蒙奇 (恰圖恰)', exits: ['1 / 3 號出口：恰圖恰週末市集 (Chatuchak)', '下樓轉乘：MRT 藍線 Chatuchak Park 站'] },
+      BTS_N5:  { id: 'BTS_N5',  code: 'N5',  line: 'BTS_LIGHT', name: 'Ari 阿里', exits: ['3 號出口：文青咖啡廳與質感選物巷弄'] },
+      BTS_N3:  { id: 'BTS_N3',  code: 'N3',  line: 'BTS_LIGHT', name: 'Victory Monument 勝利紀念碑', exits: ['3 / 4 號出口：沿圓環天橋步行約 5 分鐘達船麵一條街'] },
+      BTS_N2:  { id: 'BTS_N2',  code: 'N2',  line: 'BTS_LIGHT', name: 'Phaya Thai 帕亞泰', exits: ['5 號出口：天橋直通 ARL 機場快線 Phaya Thai (A8)'] },
+      BTS_N1:  { id: 'BTS_N1',  code: 'N1',  line: 'BTS_LIGHT', name: 'Ratchathewi 拉差貼威', exits: ['1 / 3 號出口：步行約 10 分鐘可達水門區與 Platinum 商場'] },
+      BTS_CEN: { id: 'BTS_CEN', code: 'CEN', line: 'BTS_LIGHT', name: 'Siam 暹羅 (轉乘樞紐)', exits: ['3 / 5 號出口：直通 Siam Paragon 百貨', '1 號出口：Siam Center', '2 / 4 / 6 號出口：暹羅廣場商圈'] },
+      BTS_E1:  { id: 'BTS_E1',  code: 'E1',  line: 'BTS_LIGHT', name: 'Chit Lom 奇隆 (水門核心)', exits: ['1 / 6 / 9 號出口：走 R-Walk 空橋直達 CentralWorld、Big C、四面佛與水門', '2 號出口：Gaysorn Amarin (3F Copper Buffet)'] },
+      BTS_E2:  { id: 'BTS_E2',  code: 'E2',  line: 'BTS_LIGHT', name: 'Phloen Chit 菲隆奇', exits: ['5 號出口：直通 Central Embassy 貴婦百貨'] },
+      BTS_E3:  { id: 'BTS_E3',  code: 'E3',  line: 'BTS_LIGHT', name: 'Nana 娜娜', exits: ['3 / 4 號出口：蘇坤蔚路夜生活與酒吧街'] },
+      BTS_E4:  { id: 'BTS_E4',  code: 'E4',  line: 'BTS_LIGHT', name: 'Asok 阿索克 (Terminal 21)', exits: ['1 號出口：天橋直通 Terminal 21 Asok (5F Pier 21 / 1F Lockbox)', '3 號出口：下樓轉乘 MRT 藍線 Sukhumvit 站'] },
+      BTS_E5:  { id: 'BTS_E5',  code: 'E5',  line: 'BTS_LIGHT', name: 'Phrom Phong 澎蓬 (EmSphere)', exits: ['1 / 2 號出口：直通 EmQuartier (Thong Smith 船麵) 與 Emporium', '6 號出口：沿空橋走 5 分鐘直達 EmSphere 百貨'] },
+      BTS_E6:  { id: 'BTS_E6',  code: 'E6',  line: 'BTS_LIGHT', name: 'Thong Lo 東羅', exits: ['3 號出口：Thong Lo 質感按摩與咖啡廳主街', '4 號出口：Mae Varee 芒果糯米飯'] },
+      BTS_E7:  { id: 'BTS_E7',  code: 'E7',  line: 'BTS_LIGHT', name: 'Ekkamai 伊卡邁', exits: ['2 號出口：曼谷東部巴士總站（搭大巴去芭達雅）'] },
+      BTS_E9:  { id: 'BTS_E9',  code: 'E9',  line: 'BTS_LIGHT', name: 'On Nut 安努', exits: ['1 號出口：平價按摩一條街（Sukhumvit 77/1 巷）', '2 號出口：Lotus 超市'] },
+
+      // BTS Dark Green (ordered West -> South)
+      BTS_W1:     { id: 'BTS_W1',     code: 'W1',  line: 'BTS_DARK', name: 'National Stadium 國家體育館', exits: ['3 號出口：曼谷藝術文化中心 (BACC)', '4 號出口：MBK Center 商場'] },
+      BTS_CEN_D:  { id: 'BTS_CEN_D',  code: 'CEN', line: 'BTS_DARK', name: 'Siam 暹羅 (深綠線月台)', exits: ['3 / 5 號出口：Siam Paragon 百貨'] },
+      BTS_S2:     { id: 'BTS_S2',     code: 'S2',  line: 'BTS_DARK', name: 'Sala Daeng 莎拉當', exits: ['1 / 3 號出口：帕蓬夜市、Silom Complex', '5 號出口：空橋轉乘 MRT 藍線 Si Lom 站'] },
+      BTS_S3:     { id: 'BTS_S3',     code: 'S3',  line: 'BTS_DARK', name: 'Chong Nonsi 鐘那席', exits: ['3 號出口：像素大廈 (King Power Mahanakhon) 高空步道'] },
+      BTS_S6:     { id: 'BTS_S6',     code: 'S6',  line: 'BTS_DARK', name: 'Saphan Taksin 沙潘塔克辛 (碼頭)', exits: ['2 號出口：中央碼頭 (Sathorn Pier)，搭接駁船去 ICONSIAM 或鄭王廟'] },
+
+      // MRT Blue (ordered North -> South -> Chinatown)
+      MRT_BL11: { id: 'MRT_BL11', code: 'BL11', line: 'MRT_BLUE', name: 'Bang Sue 挽賜', exits: ['直通曼谷中央車站 (Krung Thep Aphiwat)'] },
+      MRT_BL13: { id: 'MRT_BL13', code: 'BL13', line: 'MRT_BLUE', name: 'Chatuchak Park 恰圖恰公園', exits: ['1 號出口：恰圖恰市集', '3 號出口：轉乘 BTS 淺綠線 Mo Chit (N8)'] },
+      MRT_BL19: { id: 'MRT_BL19', code: 'BL19', line: 'MRT_BLUE', name: 'Thailand Cultural Centre 泰國文化中心', exits: ['3 號出口：The Street Ratchada、Big C Extra'] },
+      MRT_BL20: { id: 'MRT_BL20', code: 'BL20', line: 'MRT_BLUE', name: 'Phra Ram 9 拉瑪九世', exits: ['2 號出口：Central Rama 9 百貨與喬德夜市商圈'] },
+      MRT_BL21: { id: 'MRT_BL21', code: 'BL21', line: 'MRT_BLUE', name: 'Phetchaburi 碧武里', exits: ['1 號出口：走空橋約 5 分鐘轉乘 ARL 機場快線 Makkasan 站'] },
+      MRT_BL22: { id: 'MRT_BL22', code: 'BL22', line: 'MRT_BLUE', name: 'Sukhumvit 蘇坤蔚', exits: ['3 號出口：上樓直通 BTS Asok (E4) 與 Terminal 21'] },
+      MRT_BL26: { id: 'MRT_BL26', code: 'BL26', line: 'MRT_BLUE', name: 'Si Lom 是隆', exits: ['2 號出口：空橋轉乘 BTS 深綠線 Sala Daeng (S2)'] },
+      MRT_BL29: { id: 'MRT_BL29', code: 'BL29', line: 'MRT_BLUE', name: 'Wat Mangkon 龍蓮寺 (唐人街)', exits: ['1 號出口：步行 3 分鐘即達耀華力路唐人街夜市'] }
+    };
+
+    // 線路序列（用於自動建立相鄰邊與判斷方向/月台）
+    const LINE_SEQUENCES = {
+      ARL: {
+        nodes: ['ARL_A1', 'ARL_A6', 'ARL_A7', 'ARL_A8'],
+        fwdDir: '往 Phaya Thai（市區終點站）', fwdPlat: '月台 1 / 2（單一往市區方向）',
+        bwdDir: '往 Suvarnabhumi（素萬那普機場）', bwdPlat: '往機場方向月台（認明飛機圖示）'
+      },
+      BTS_LIGHT: {
+        nodes: ['BTS_N8', 'BTS_N5', 'BTS_N3', 'BTS_N2', 'BTS_N1', 'BTS_CEN', 'BTS_E1', 'BTS_E2', 'BTS_E3', 'BTS_E4', 'BTS_E5', 'BTS_E6', 'BTS_E7', 'BTS_E9'],
+        fwdDir: '往 Kheha 方向（經 Siam / Asok / On Nut）', fwdPlat: 'Platform 1（月台 1）',
+        bwdDir: '往 Khu Khot 方向（經 Siam / Phaya Thai / Mo Chit）', bwdPlat: 'Platform 2（月台 2）'
+      },
+      BTS_DARK: {
+        nodes: ['BTS_W1', 'BTS_CEN_D', 'BTS_S2', 'BTS_S3', 'BTS_S6'],
+        fwdDir: '往 Bang Wa 方向（經 Sala Daeng / 碼頭）', fwdPlat: 'Platform 4（Siam 下層月台）',
+        bwdDir: '往 National Stadium 方向（經 Siam）', bwdPlat: 'Platform 3（Siam 上層月台）'
+      },
+      MRT_BLUE: {
+        nodes: ['MRT_BL11', 'MRT_BL13', 'MRT_BL19', 'MRT_BL20', 'MRT_BL21', 'MRT_BL22', 'MRT_BL26', 'MRT_BL29'],
+        fwdDir: '往 Lak Song 方向（經 Sukhumvit / 唐人街）', fwdPlat: 'Platform 1（月台 1）',
+        bwdDir: '往 Tha Phra 方向（經 Phra Ram 9 / 恰圖恰）', bwdPlat: 'Platform 2（月台 2）'
+      }
+    };
+
+    // 轉乘連通道邊
+    const TRANSFERS = [
+      { a: 'ARL_A8', b: 'BTS_N2', desc: '出 ARL 帕亞泰站閘門後，沿空中連通道直走約 2 分鐘即達 BTS Phaya Thai 站。' },
+      { a: 'ARL_A6', b: 'MRT_BL21', desc: '出 ARL Makkasan 站走室內空橋約 5 分鐘，下樓梯即達 MRT 藍線 Phetchaburi 站（1 號出口）。' },
+      { a: 'BTS_CEN', b: 'BTS_CEN_D', desc: 'Siam 站同站轉乘免出站！淺綠線與深綠線採「同層對面月台」設計，依指標上下樓層即可無痛換線。' },
+      { a: 'BTS_E4', b: 'MRT_BL22', desc: '從 BTS Asok 站 3 號出口下樓梯，即可直達 MRT 藍線 Sukhumvit 站閘門。' },
+      { a: 'BTS_S2', b: 'MRT_BL26', desc: '從 BTS Sala Daeng 站 5 號出口走空橋，即可轉乘 MRT 藍線 Si Lom 站。' },
+      { a: 'BTS_N8', b: 'MRT_BL13', desc: '出 BTS Mo Chit 站下樓即達 MRT 藍線 Chatuchak Park 站。' }
+    ];
+
+    // 建立圖結構
+    const GRAPH = {};
+    Object.keys(STATIONS).forEach(id => GRAPH[id] = []);
+    Object.entries(LINE_SEQUENCES).forEach(([lineKey, seq]) => {
+      for (let i = 0; i < seq.nodes.length - 1; i++) {
+        const u = seq.nodes[i], v = seq.nodes[i + 1];
+        GRAPH[u].push({ to: v, type: 'ride', line: lineKey, dir: seq.fwdDir, plat: seq.fwdPlat });
+        GRAPH[v].push({ to: u, type: 'ride', line: lineKey, dir: seq.bwdDir, plat: seq.bwdPlat });
+      }
+    });
+    TRANSFERS.forEach(t => {
+      GRAPH[t.a].push({ to: t.b, type: 'transfer', desc: t.desc });
+      GRAPH[t.b].push({ to: t.a, type: 'transfer', desc: t.desc });
+    });
+
+    // BFS 找最短路徑
+    function findShortestPath(startId, endId) {
+      if (startId === endId) return null;
+      const queue = [[{ node: startId, edge: null }]];
+      const visited = new Set([startId]);
+      while (queue.length > 0) {
+        const path = queue.shift();
+        const curr = path[path.length - 1].node;
+        if (curr === endId) return path;
+        for (const edge of (GRAPH[curr] || [])) {
+          if (!visited.has(edge.to)) {
+            visited.add(edge.to);
+            queue.push([...path, { node: edge.to, edge }]);
+          }
+        }
+      }
+      return null;
+    }
+
+    // =========================================================================
+    // 3. 點餐大字報與打包清單預設資料
+    // =========================================================================
+    const PHRASE_CATEGORIES = [
+      { id: 'food', label: '🍜 點餐忌口' },
+      { id: 'bill', label: '🧾 買單飲品' },
+      { id: 'massage', label: '💆 按摩溝通' },
+      { id: 'shop', label: '🛍️ 逛街殺價' },
+      { id: 'help', label: '🚕 問路求救' }
+    ];
+
+    const PHRASES_DATA = [
+      // 點餐忌口
+      { id: 'p1', cat: 'food', zh: '不要辣', thai: 'ไม่เผ็ด', phonetic: '賣 佩' },
+      { id: 'p2', cat: 'food', zh: '微辣（一點點辣）', thai: 'เผ็ดน้อย', phonetic: '佩 諾伊' },
+      { id: 'p3', cat: 'food', zh: '不要香菜', thai: 'ไม่ใส่ผักชี', phonetic: '賣 賽 帕奇' },
+      { id: 'p4', cat: 'food', zh: '不要蔥／洋蔥', thai: 'ไม่ใส่ต้นหอม / หอมใหญ่', phonetic: '賣 賽 凍紅' },
+      { id: 'p5', cat: 'food', zh: '不吃牛肉', thai: 'ไม่กินเนื้อวัว', phonetic: '賣 金 呢哇' },
+      { id: 'p6', cat: 'food', zh: '要 1 份 / 要 2 份', thai: 'เอา 1 ที่ / เอา 2 ที่ครับ', phonetic: '凹 能 替 / 凹 送 替' },
+      // 買單飲品
+      { id: 'p7', cat: 'bill', zh: '少冰', thai: 'น้ำแข็งน้อย', phonetic: '南康 諾伊' },
+      { id: 'p8', cat: 'bill', zh: '無糖', thai: 'ไม่หวาน', phonetic: '賣 宛' },
+      { id: 'p9', cat: 'bill', zh: '少糖', thai: 'หวานน้อย', phonetic: '宛 諾伊' },
+      { id: 'p10', cat: 'bill', zh: '麻煩買單', thai: 'เช็คบิลครับ / ค่ะ', phonetic: 'Check bill 卡' },
+      { id: 'p11', cat: 'bill', zh: '可以刷卡嗎？', thai: 'รับบัตรเครดิตไหมครับ', phonetic: '拉 巴 克雷迪 買 卡' },
+      { id: 'p12', cat: 'bill', zh: '外帶（打包）', thai: 'ใส่กล่องกลับบ้านครับ', phonetic: '賽 拱 嘎 辦 卡' },
+      // 按摩溝通
+      { id: 'p13', cat: 'massage', zh: '小力一點', thai: 'เบาๆ หน่อย', phonetic: '包 包 諾伊' },
+      { id: 'p14', cat: 'massage', zh: '重一點', thai: 'หนักหน่อยครับ', phonetic: '納 諾伊 卡' },
+      { id: 'p15', cat: 'massage', zh: '這裡會痛', thai: 'ตรงนี้เจ็บครับ', phonetic: '東 尼 傑 卡' },
+      { id: 'p16', cat: 'massage', zh: '加強肩頸', thai: 'เน้นคอ บ่า ไหล่ครับ', phonetic: '嫩 扣 巴 來 卡' },
+      // 逛街殺價
+      { id: 'p17', cat: 'shop', zh: '這個多少錢？', thai: 'อันนี้เท่าไหร่', phonetic: '安尼 掏來' },
+      { id: 'p18', cat: 'shop', zh: '可以便宜一點嗎？', thai: 'ลดหน่อยได้ไหมครับ', phonetic: '洛 諾伊 戴 買 卡' },
+      { id: 'p19', cat: 'shop', zh: '可以退稅嗎？', thai: 'ทำ Tax Refund ได้ไหมครับ', phonetic: '探 Tax Refund 戴 買 卡' },
+      { id: 'p20', cat: 'shop', zh: '有新的／大一點嗎？', thai: 'มีอันใหม่ / ใหญ่กว่านี้ไหมครับ', phonetic: '咪 安 買 / 牙 瓜尼 買' },
+      // 問路求救
+      { id: 'p21', cat: 'help', zh: '廁所在哪裡？', thai: 'ห้องน้ำอยู่ไหน', phonetic: '紅南 優 奶' },
+      { id: 'p22', cat: 'help', zh: '請載我去這裡', thai: 'ช่วยไปส่งที่นี่หน่อย', phonetic: '吹 拜 送 替尼 諾伊' },
+      { id: 'p23', cat: 'help', zh: '在前面停就好', thai: 'จอดข้างหน้าครับ', phonetic: '佐 康 納 卡' },
+      { id: 'p24', cat: 'help', zh: '可以寄放行李嗎？', thai: 'ฝากกระเป๋าได้ไหมครับ', phonetic: '法 嘎包 戴 買 卡' }
+    ];
+
+    const ORDER_MODIFIERS = [
+      { id: 'm1', zh: '不要辣', thai: 'ไม่เผ็ด' },
+      { id: 'm2', zh: '不要香菜', thai: 'ไม่ใส่ผักชี' },
+      { id: 'm3', zh: '少冰', thai: 'น้ำแข็งน้อย' },
+      { id: 'm4', zh: '微辣', thai: 'เผ็ดน้อย' },
+      { id: 'm5', zh: '外帶', thai: 'กลับบ้าน' }
+    ];
+
+    const DEFAULT_PACKING = [
+      // 證件與金錢
+      { id: 'pk1', cat: '證件與金錢', text: '護照', done: false },
+      { id: 'pk2', cat: '證件與金錢', text: '信用卡', done: false },
+      { id: 'pk3', cat: '證件與金錢', text: '現金（台幣／泰銖）', done: false },
+      { id: 'pk4', cat: '證件與金錢', text: '網卡 / eSIM', done: false },
+      // 3C 配件
+      { id: 'pk5', cat: '3C 配件', text: '充電線', done: false },
+      { id: 'pk6', cat: '3C 配件', text: '轉接頭', done: false },
+      { id: 'pk7', cat: '3C 配件', text: '行動電源', done: false },
+      { id: 'pk8', cat: '3C 配件', text: '藍芽耳機', done: false },
+      // 常備藥品
+      { id: 'pk9', cat: '常備藥品', text: '抗組織胺', done: false },
+      { id: 'pk10', cat: '常備藥品', text: '普拿疼', done: false },
+      { id: 'pk11', cat: '常備藥品', text: '暈車藥', done: false },
+      // 生活日用
+      { id: 'pk12', cat: '生活日用', text: '牙刷、牙膏、洗面乳', done: false },
+      { id: 'pk13', cat: '生活日用', text: '吹風機', done: false },
+      { id: 'pk14', cat: '生活日用', text: '防曬、墨鏡', done: false },
+      { id: 'pk15', cat: '生活日用', text: '隱形眼鏡 / 夾', done: false },
+      { id: 'pk16', cat: '生活日用', text: '濕紙巾、面紙', done: false },
+      { id: 'pk17', cat: '生活日用', text: '保鮮袋', done: false },
+      { id: 'pk18', cat: '生活日用', text: '指甲剪、棉花棒、牙線', done: false },
+      { id: 'pk19', cat: '生活日用', text: '飲料提袋 / 購物袋', done: false }
+    ];
+
+    // =========================================================================
+    // 4. 狀態與 LocalStorage 載入
+    // =========================================================================
+    let currentTab = 'itinerary';
+    let currentDay = 1;
+    let currentPhraseCat = 'food';
+    let exchangeRate = parseFloat(localStorage.getItem('th2_rate')) || 0.95;
+    let itineraryData = JSON.parse(localStorage.getItem('th2_itinerary') || 'null') || DEFAULT_ITINERARY;
+    let customPhrases = JSON.parse(localStorage.getItem('th2_phrases') || '[]');
+    let packingList = JSON.parse(localStorage.getItem('th2_packing') || 'null') || DEFAULT_PACKING;
+
+    let aiMenuItems = [];
+    let aiOrderMap = {};
+    let politeGender = 'male';
+    let currentTranslateResult = { thai: '', zh: '', phonetic: '' };
+
+    let giantThemeDark = true;
+    let giantBaseData = null;
+    let giantSelectedMods = [];
+
+    let zoomState = { scale: 1, x: 0, y: 0, dragging: false, startX: 0, startY: 0, badgeThai: '', badgeZh: '' };
+
+    // =========================================================================
+    // 5. 初始化
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      // 字體模式
+      const savedFont = localStorage.getItem('th2_font') || 'std';
+      setFontSizeMode(savedFont, true);
+
+      // 匯率與 API Key
+      document.getElementById('tool-rate-input').value = exchangeRate;
+      document.getElementById('custom-api-key').value = localStorage.getItem('th2_api_key') || '';
+
+      // 填充車站下拉選單
+      populateStationSelects();
+
+      // 初始渲染
+      renderDayPills();
+      renderItinerary();
+      renderPhraseFilters();
+      renderPhrasesGrid();
+      renderPackingList();
+      initZoomGestures();
+      lucide.createIcons();
+    });
+
+    function switchTab(tab) {
+      currentTab = tab;
+      ['itinerary', 'transit', 'order', 'tools'].forEach(t => {
+        document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tab);
+        const nav = document.getElementById(`nav-${t}`);
+        if (t === tab) {
+          nav.classList.add('text-[#0F766E]');
+          nav.classList.remove('text-slate-400');
+        } else {
+          nav.classList.remove('text-[#0F766E]');
+          nav.classList.add('text-slate-400');
+        }
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      lucide.createIcons();
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.add('hidden'), 2400);
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.add('hidden');
+    }
+
+    // =========================================================================
+    // 6. TAB 1: 行程時間軸邏輯
+    // =========================================================================
+    function renderDayPills() {
+      document.getElementById('day-pills').innerHTML = [1, 2, 3, 4].map(d => `
+        <button onclick="selectDay(${d})"
+          class="py-2.5 rounded-2xl text-xs font-black transition border ${
+            currentDay === d
+              ? 'bg-[#0F766E] text-white border-[#0F766E] shadow-sm'
+              : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
+          }">
+          Day ${d}
+        </button>
+      `).join('');
+    }
+
+    function selectDay(d) {
+      currentDay = d;
+      renderDayPills();
+      renderItinerary();
+    }
+
+    function renderItinerary() {
+      const items = itineraryData
+        .filter(it => Number(it.day) === currentDay)
+        .sort((a, b) => (a.time || '').localeCompare(b.time || ''));
+
+      document.getElementById('day-subtitle-text').textContent = DAY_SUBTITLES[currentDay] || `Day ${currentDay}`;
+      document.getElementById('day-item-count').textContent = `${items.length} 個行程`;
+
+      const container = document.getElementById('itinerary-list');
+      if (items.length === 0) {
+        container.innerHTML = `<div class="bg-white rounded-2xl p-8 text-center text-slate-400 text-xs border border-dashed border-slate-300">這一天還沒有行程，點右上角「+ 新增行程」加入吧！</div>`;
+        return;
+      }
+
+      container.innerHTML = items.map(it => {
+        const meta = CAT_META[it.cat] || CAT_META.transit;
+        const mapUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(it.mapQuery || it.title + ' Bangkok')}`;
+        const hasTransit = it.from && it.to && STATIONS[it.from] && STATIONS[it.to];
+        return `
+          <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-2.5">
+            <div class="flex items-start justify-between gap-2">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="text-xs font-black text-white bg-slate-800 px-2.5 py-0.5 rounded-lg">${it.time || '彈性'}</span>
+                <span class="text-[11px] font-bold px-2 py-0.5 rounded-lg border ${meta.bg}">${meta.label}</span>
+              </div>
+              <button onclick="openItineraryModal('${it.id}')" class="text-slate-400 hover:text-[#0F766E] p-1" title="編輯">
+                <i data-lucide="pencil" class="w-4 h-4"></i>
+              </button>
+            </div>
+            <div>
+              <h3 class="font-black text-slate-900 text-sm leading-snug">${it.title}</h3>
+              ${it.note ? `<p class="text-xs text-slate-600 mt-1 leading-relaxed">${it.note}</p>` : ''}
+            </div>
+            <div class="flex flex-wrap gap-2 pt-1 border-t border-slate-100">
+              <a href="${mapUrl}" target="_blank" rel="noopener"
+                class="flex-1 py-2 px-3 bg-[#F8F7F4] hover:bg-slate-100 text-slate-800 border border-slate-200 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition">
+                <i data-lucide="map-pin" class="w-3.5 h-3.5 text-[#F97316]"></i> Google 地圖導航
+              </a>
+              ${hasTransit ? `
+                <button onclick="jumpToTransit('${it.from}', '${it.to}')"
+                  class="flex-1 py-2 px-3 bg-teal-50 hover:bg-teal-100 text-[#0F766E] border border-teal-200 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition">
+                  <i data-lucide="train-front" class="w-3.5 h-3.5"></i> 看搭車路線
+                </button>
+              ` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+      lucide.createIcons();
+    }
+
+    function openItineraryModal(editId = null) {
+      const delBtn = document.getElementById('it-delete-btn');
+      if (editId) {
+        const it = itineraryData.find(x => x.id === editId);
+        if (!it) return;
+        document.getElementById('it-modal-title').textContent = '編輯行程';
+        document.getElementById('it-edit-id').value = it.id;
+        document.getElementById('it-day').value = it.day;
+        document.getElementById('it-time').value = it.time || '';
+        document.getElementById('it-cat').value = it.cat || 'food';
+        document.getElementById('it-title').value = it.title || '';
+        document.getElementById('it-note').value = it.note || '';
+        document.getElementById('it-map').value = it.mapQuery || '';
+        document.getElementById('it-from').value = it.from || '';
+        document.getElementById('it-to').value = it.to || '';
+        delBtn.classList.remove('hidden');
+      } else {
+        document.getElementById('it-modal-title').textContent = '新增行程';
+        document.getElementById('it-edit-id').value = '';
+        document.getElementById('it-day').value = currentDay;
+        document.getElementById('it-time').value = '';
+        document.getElementById('it-cat').value = 'food';
+        document.getElementById('it-title').value = '';
+        document.getElementById('it-note').value = '';
+        document.getElementById('it-map').value = '';
+        document.getElementById('it-from').value = '';
+        document.getElementById('it-to').value = '';
+        delBtn.classList.add('hidden');
+      }
+      document.getElementById('itinerary-modal').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function saveItineraryItem() {
+      const editId = document.getElementById('it-edit-id').value;
+      const day = Number(document.getElementById('it-day').value);
+      const time = document.getElementById('it-time').value.trim() || '彈性';
+      const cat = document.getElementById('it-cat').value;
+      const title = document.getElementById('it-title').value.trim();
+      const note = document.getElementById('it-note').value.trim();
+      const mapQuery = document.getElementById('it-map').value.trim();
+      const from = document.getElementById('it-from').value;
+      const to = document.getElementById('it-to').value;
+
+      if (!title) return showToast('請輸入景點或活動名稱');
+
+      if (editId) {
+        itineraryData = itineraryData.map(it => it.id === editId ? { ...it, day, time, cat, title, note, mapQuery, from, to } : it);
+        showToast('已更新行程！');
+      } else {
+        itineraryData.push({ id: 'it-' + Date.now(), day, time, cat, title, note, mapQuery, from, to });
+        showToast('已新增行程！');
+      }
+      localStorage.setItem('th2_itinerary', JSON.stringify(itineraryData));
+      currentDay = day;
+      closeModal('itinerary-modal');
+      renderDayPills();
+      renderItinerary();
+    }
+
+    function deleteItineraryItem() {
+      const editId = document.getElementById('it-edit-id').value;
+      if (!editId) return;
+      itineraryData = itineraryData.filter(it => it.id !== editId);
+      localStorage.setItem('th2_itinerary', JSON.stringify(itineraryData));
+      closeModal('itinerary-modal');
+      renderItinerary();
+      showToast('已刪除該筆行程');
+    }
+
+    function toggleLinksBox() {
+      const content = document.getElementById('links-box-content');
+      const chev = document.getElementById('links-chevron');
+      content.classList.toggle('hidden');
+      chev.classList.toggle('rotate-180');
+    }
+
+    function jumpToTransit(fromId, toId) {
+      switchTab('transit');
+      document.getElementById('transit-origin').value = fromId;
+      document.getElementById('transit-dest').value = toId;
+      computeAndRenderRoute();
+    }
+
+    // =========================================================================
+    // 7. TAB 2: 極簡進出站點選擇器與 BFS 路徑渲染
+    // =========================================================================
+    function populateStationSelects() {
+      const groups = [
+        { label: '✈️ ARL 機場快線', ids: LINE_SEQUENCES.ARL.nodes },
+        { label: '🟢 BTS 淺綠線 (Sukhumvit)', ids: LINE_SEQUENCES.BTS_LIGHT.nodes },
+        { label: '🌲 BTS 深綠線 (Silom)', ids: ['BTS_W1', 'BTS_S2', 'BTS_S3', 'BTS_S6'] },
+        { label: '🔵 MRT 藍線', ids: LINE_SEQUENCES.MRT_BLUE.nodes }
+      ];
+
+      const buildOptions = () => groups.map(g => `
+        <optgroup label="${g.label}">
+          ${g.ids.map(id => `<option value="${id}">[${STATIONS[id].code}] ${STATIONS[id].name}</option>`).join('')}
+        </optgroup>
+      `).join('');
+
+      const html = buildOptions();
+      ['transit-origin', 'transit-dest'].forEach(selId => {
+        const el = document.getElementById(selId);
+        el.innerHTML = `<option value="">-- 請選擇車站 --</option>` + html;
+      });
+      ['it-from', 'it-to'].forEach(selId => {
+        const el = document.getElementById(selId);
+        el.innerHTML = `<option value="">無</option>` + html;
+      });
+    }
+
+    function quickRoute(fromId, toId) {
+      document.getElementById('transit-origin').value = fromId;
+      document.getElementById('transit-dest').value = toId;
+      computeAndRenderRoute();
+    }
+
+    function swapTransitStations() {
+      const o = document.getElementById('transit-origin');
+      const d = document.getElementById('transit-dest');
+      const tmp = o.value;
+      o.value = d.value;
+      d.value = tmp;
+      computeAndRenderRoute();
+    }
+
+    function resetTransitSelection() {
+      document.getElementById('transit-origin').value = '';
+      document.getElementById('transit-dest').value = '';
+      document.getElementById('transit-empty-state').classList.remove('hidden');
+      document.getElementById('transit-result-card').classList.add('hidden');
+    }
+
+    function computeAndRenderRoute() {
+      const startId = document.getElementById('transit-origin').value;
+      const endId = document.getElementById('transit-dest').value;
+      const emptyEl = document.getElementById('transit-empty-state');
+      const resEl = document.getElementById('transit-result-card');
+
+      if (!startId || !endId) {
+        emptyEl.classList.remove('hidden');
+        resEl.classList.add('hidden');
+        return;
+      }
+      if (startId === endId) {
+        showToast('出發站與目的地相同喔！');
+        return;
+      }
+
+      const path = findShortestPath(startId, endId);
+      if (!path) {
+        showToast('找不到對應路線');
+        return;
+      }
+
+      // 將路徑分段為「搭乘段 (ride)」與「轉乘段 (transfer)」
+      const segments = [];
+      let totalStops = 0;
+      let transferCount = 0;
+
+      for (let i = 1; i < path.length; i++) {
+        const prevNode = path[i - 1].node;
+        const currNode = path[i].node;
+        const edge = path[i].edge;
+
+        if (edge.type === 'transfer') {
+          transferCount++;
+          segments.push({ type: 'transfer', from: STATIONS[prevNode], to: STATIONS[currNode], desc: edge.desc });
+        } else {
+          totalStops++;
+          const last = segments[segments.length - 1];
+          if (last && last.type === 'ride' && last.line === edge.line && last.dir === edge.dir) {
+            last.to = STATIONS[currNode];
+            last.stops++;
+          } else {
+            segments.push({
+              type: 'ride',
+              line: edge.line,
+              dir: edge.dir,
+              plat: edge.plat,
+              from: STATIONS[prevNode],
+              to: STATIONS[currNode],
+              stops: 1
+            });
+          }
+        }
+      }
+
+      const estMins = totalStops * 3 + transferCount * 6 + 3;
+      const destStation = STATIONS[endId];
+
+      let html = `
+        <!-- 總覽摘要卡 -->
+        <div class="bg-[#0F766E] text-white rounded-3xl p-4 shadow-md flex items-center justify-between">
+          <div>
+            <p class="text-[11px] text-teal-100 font-bold">預估車程時間</p>
+            <p class="text-2xl font-black">約 ${estMins} 分鐘</p>
+          </div>
+          <div class="text-right space-y-1">
+            <span class="inline-block bg-white/20 px-2.5 py-0.5 rounded-lg text-xs font-bold">共 ${totalStops} 站</span>
+            <span class="inline-block bg-[#F97316] px-2.5 py-0.5 rounded-lg text-xs font-bold ml-1">${transferCount === 0 ? '免轉乘直達' : `轉乘 ${transferCount} 次`}</span>
+          </div>
+        </div>
+      `;
+
+      segments.forEach((seg, idx) => {
+        if (seg.type === 'ride') {
+          const lineMeta = LINE_INFO[seg.line];
+          html += `
+            <div class="bg-white rounded-3xl p-4 border border-slate-200 shadow-sm space-y-3">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-black px-3 py-1 rounded-xl ${lineMeta.color}">${lineMeta.name}</span>
+                <span class="text-xs font-bold text-slate-500">搭乘 ${seg.stops} 站</span>
+              </div>
+              <div class="bg-[#F8F7F4] rounded-2xl p-3.5 border border-slate-200 space-y-1.5">
+                <p class="text-[11px] font-bold text-slate-500">請認明搭乘方向與月台：</p>
+                <p class="text-lg font-black text-slate-900 leading-snug">${seg.dir}</p>
+                <p class="text-sm font-black text-[#F97316] flex items-center gap-1.5">
+                  <i data-lucide="signpost" class="w-4 h-4"></i> ${seg.plat}
+                </p>
+              </div>
+              <div class="flex items-center justify-between text-xs font-bold text-slate-700 px-1">
+                <span>上車：[${seg.from.code}] ${seg.from.name}</span>
+                <i data-lucide="arrow-right" class="w-4 h-4 text-slate-400 shrink-0 mx-1"></i>
+                <span class="text-right text-[#0F766E]">下車：[${seg.to.code}] ${seg.to.name}</span>
+              </div>
+            </div>
+          `;
+        } else {
+          html += `
+            <div class="bg-orange-50 border border-orange-200 rounded-2xl p-3.5 flex items-start gap-2.5">
+              <div class="w-7 h-7 rounded-xl bg-[#F97316] text-white flex items-center justify-center shrink-0 mt-0.5">
+                <i data-lucide="repeat" class="w-4 h-4"></i>
+              </div>
+              <div class="space-y-0.5">
+                <p class="text-xs font-black text-orange-900">轉乘步驟：${seg.from.name} ➔ ${seg.to.name}</p>
+                <p class="text-xs text-orange-950/80 leading-relaxed">${seg.desc}</p>
+              </div>
+            </div>
+          `;
+        }
+      });
+
+      // 下車出站導引
+      html += `
+        <div class="bg-white rounded-3xl p-4 border-2 border-[#0F766E]/30 shadow-sm space-y-2.5">
+          <h3 class="text-xs font-black text-[#0F766E] flex items-center gap-1.5">
+            <i data-lucide="door-open" class="w-4 h-4"></i> 下車出站導引：[${destStation.code}] ${destStation.name}
+          </h3>
+          <div class="space-y-1.5">
+            ${(destStation.exits || []).map(ex => `
+              <div class="text-xs text-slate-700 bg-[#F8F7F4] p-2.5 rounded-xl border border-slate-200/80 leading-relaxed">• ${ex}</div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+
+      emptyEl.classList.add('hidden');
+      resEl.innerHTML = html;
+      resEl.classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function openPattayaModal() {
+      document.getElementById('pattaya-modal').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    // =========================================================================
+    // 8. TAB 3: 點餐 (AI 掃菜單 / 離線放大鏡 / 點餐大字報)
+    // =========================================================================
+    function switchOrderSubTab(sub) {
+      ['ai', 'zoom', 'cards'].forEach(s => {
+        document.getElementById(`order-sub-${s}`).classList.toggle('hidden', s !== sub);
+        const btn = document.getElementById(`order-btn-${s}`);
+        if (s === sub) {
+          btn.classList.add('bg-white', 'text-[#0F766E]', 'shadow-sm');
+          btn.classList.remove('text-slate-600');
+        } else {
+          btn.classList.remove('bg-white', 'text-[#0F766E]', 'shadow-sm');
+          btn.classList.add('text-slate-600');
+        }
+      });
+      lucide.createIcons();
+    }
+
+    function compressImageToBase64(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = e => {
+          const img = new Image();
+          img.onload = () => {
+            const canvas = document.createElement('canvas');
+            const maxDim = 1200;
+            let w = img.width, h = img.height;
+            if (w > maxDim || h > maxDim) {
+              if (w > h) { h = Math.round(h * maxDim / w); w = maxDim; }
+              else { w = Math.round(w * maxDim / h); h = maxDim; }
+            }
+            canvas.width = w;
+            canvas.height = h;
+            canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+            const dataUrl = canvas.toDataURL('image/jpeg', 0.8);
+            resolve({ dataUrl, base64: dataUrl.split(',')[1] });
+          };
+          img.onerror = reject;
+          img.src = e.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function callGeminiAPI(payload) {
+      const customKey = (localStorage.getItem('th2_api_key') || '').trim();
+      const apiKey = customKey || "";
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+      const delays = [1000, 2000, 4000];
+      for (let i = 0; i <= delays.length; i++) {
+        try {
+          const res = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+          if (!res.ok) {
+            if (res.status === 429 && i < delays.length) {
+              await new Promise(r => setTimeout(r, delays[i]));
+              continue;
+            }
+            const errData = await res.json().catch(() => ({}));
+            throw new Error(errData.error?.message || `HTTP ${res.status}`);
+          }
+          return await res.json();
+        } catch (err) {
+          if (i < delays.length) await new Promise(r => setTimeout(r, delays[i]));
+          else throw err;
+        }
+      }
+    }
+
+    async function handleAiMenuUpload(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      event.target.value = '';
+
+      document.getElementById('ai-menu-error').classList.add('hidden');
+      try {
+        const { dataUrl, base64 } = await compressImageToBase64(file);
+        document.getElementById('ai-menu-preview').src = dataUrl;
+        document.getElementById('ai-menu-preview-wrap').classList.remove('hidden');
+        document.getElementById('ai-menu-loading').classList.remove('hidden');
+        document.getElementById('ai-menu-results').innerHTML = '';
+        aiMenuItems = [];
+        aiOrderMap = {};
+        updateAiOrderBar();
+
+        const prompt = `你是一位精通泰國料理的台灣導遊。請辨識這張菜單圖片中的所有菜色，嚴格回傳純 JSON 陣列（不要任何 Markdown）：
+[{"thai": "泰文原名", "chinese": "台灣習慣的繁體中文菜名", "price": "價格(若無則留空)", "note": "簡短食材或辣度說明(15字內)"}]`;
+
+        const data = await callGeminiAPI({
+          contents: [{ role: 'user', parts: [{ text: prompt }, { inlineData: { mimeType: 'image/jpeg', data: base64 } }] }],
+          generationConfig: { responseMimeType: 'application/json' }
+        });
+
+        let raw = data?.candidates?.[0]?.content?.parts?.[0]?.text || '[]';
+        raw = raw.replace(/```json/gi, '').replace(/```/g, '').trim();
+        const parsed = JSON.parse(raw);
+
+        if (!Array.isArray(parsed) || parsed.length === 0) {
+          showToast('這張照片未辨識到菜色，建議重拍或改用離線放大鏡');
+        } else {
+          aiMenuItems = parsed;
+          renderAiMenuResults();
+          showToast(`成功辨識 ${parsed.length} 道菜色！`);
+        }
+      } catch (err) {
+        document.getElementById('ai-menu-error-msg').textContent = 'AI 辨識失敗（可能尚未設定 API Key 或網路不穩），可先使用免網路的「離線放大鏡」！';
+        document.getElementById('ai-menu-error').classList.remove('hidden');
+      } finally {
+        document.getElementById('ai-menu-loading').classList.add('hidden');
+      }
+    }
+
+    function clearAiMenu() {
+      document.getElementById('ai-menu-preview-wrap').classList.add('hidden');
+      document.getElementById('ai-menu-results').innerHTML = '';
+      document.getElementById('ai-menu-error').classList.add('hidden');
+      aiMenuItems = [];
+      aiOrderMap = {};
+      updateAiOrderBar();
+    }
+
+    function renderAiMenuResults() {
+      document.getElementById('ai-menu-results').innerHTML = aiMenuItems.map((item, idx) => {
+        const qty = aiOrderMap[idx] || 0;
+        return `
+          <div class="bg-white rounded-2xl p-3.5 border ${qty > 0 ? 'border-[#F97316] ring-2 ring-orange-100' : 'border-slate-200'} shadow-sm space-y-2.5">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <h4 class="font-black text-slate-900 text-sm">${item.chinese || '未命名菜色'}</h4>
+                <p class="font-thai text-sm text-[#0F766E] font-bold mt-0.5">${item.thai || ''}</p>
+                ${item.note ? `<p class="text-[11px] text-slate-500 mt-1">${item.note}</p>` : ''}
+              </div>
+              ${item.price ? `<span class="text-xs font-black text-orange-700 bg-orange-50 px-2 py-1 rounded-lg shrink-0">${item.price}</span>` : ''}
+            </div>
+            <div class="flex items-center justify-between pt-2 border-t border-slate-100">
+              <button onclick="openSingleDishGiant(${idx})" class="text-xs font-bold text-[#0F766E] bg-teal-50 px-3 py-1.5 rounded-xl flex items-center gap-1">
+                <i data-lucide="maximize-2" class="w-3.5 h-3.5"></i> 單獨放大
+              </button>
+              <div class="flex items-center gap-2">
+                ${qty === 0 ? `
+                  <button onclick="changeDishQty(${idx}, 1)" class="px-3 py-1.5 bg-[#0F766E] text-white rounded-xl text-xs font-bold">+ 加入點餐單</button>
+                ` : `
+                  <button onclick="changeDishQty(${idx}, -1)" class="w-8 h-8 rounded-xl bg-slate-100 text-slate-700 font-black">-</button>
+                  <span class="text-sm font-black w-5 text-center">${qty}</span>
+                  <button onclick="changeDishQty(${idx}, 1)" class="w-8 h-8 rounded-xl bg-[#F97316] text-white font-black">+</button>
+                `}
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+      lucide.createIcons();
+    }
+
+    function changeDishQty(idx, delta) {
+      const next = Math.max(0, (aiOrderMap[idx] || 0) + delta);
+      if (next === 0) delete aiOrderMap[idx];
+      else aiOrderMap[idx] = next;
+      renderAiMenuResults();
+      updateAiOrderBar();
+    }
+
+    function updateAiOrderBar() {
+      const total = Object.values(aiOrderMap).reduce((a, b) => a + b, 0);
+      const bar = document.getElementById('ai-order-bar');
+      bar.classList.toggle('hidden', total === 0);
+      if (total > 0) document.getElementById('ai-order-count-text').textContent = `放大給店員看（已選 ${total} 份）`;
+    }
+
+    function openSingleDishGiant(idx) {
+      const item = aiMenuItems[idx];
+      if (!item) return;
+      openGiantModal({ mode: 'dish', thai: item.thai, zh: item.chinese, qty: aiOrderMap[idx] || 1 });
+    }
+
+    function openOrderSummaryModal() {
+      const items = Object.entries(aiOrderMap).map(([idx, qty]) => ({ ...aiMenuItems[idx], qty }));
+      if (items.length === 0) return;
+      openGiantModal({ mode: 'order', items });
+    }
+
+    // --- 離線放大鏡 ---
+    function handleZoomImageUpload(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        const img = document.getElementById('zoom-image');
+        img.src = e.target.result;
+        img.classList.remove('hidden');
+        document.getElementById('zoom-placeholder').classList.add('hidden');
+        zoomState.scale = 1.8; zoomState.x = 0; zoomState.y = 0;
+        document.getElementById('zoom-slider').value = 1.8;
+        updateZoomTransform();
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function updateZoomTransform() {
+      zoomState.scale = parseFloat(document.getElementById('zoom-slider').value);
+      document.getElementById('zoom-level-text').textContent = zoomState.scale.toFixed(1) + 'x';
+      document.getElementById('zoom-image').style.transform = `translate(${zoomState.x}px, ${zoomState.y}px) scale(${zoomState.scale})`;
+    }
+
+    function setZoomBadge(thai, zh) {
+      zoomState.badgeThai = thai;
+      zoomState.badgeZh = zh;
+      const overlay = document.getElementById('zoom-badge-overlay');
+      if (!thai) { overlay.classList.add('hidden'); return; }
+      document.getElementById('zoom-badge-thai').textContent = thai;
+      document.getElementById('zoom-badge-zh').textContent = zh;
+      overlay.classList.remove('hidden');
+    }
+
+    function openZoomFullscreen() {
+      const src = document.getElementById('zoom-image').src;
+      if (!src) return showToast('請先拍下或選擇一張菜單照片');
+      const fsImg = document.getElementById('zoom-fs-image');
+      fsImg.src = src;
+      fsImg.style.transform = `translate(${zoomState.x}px, ${zoomState.y}px) scale(${zoomState.scale})`;
+      const fsBadge = document.getElementById('zoom-fs-badge');
+      if (zoomState.badgeThai) {
+        document.getElementById('zoom-fs-badge-thai').textContent = zoomState.badgeThai;
+        document.getElementById('zoom-fs-badge-zh').textContent = zoomState.badgeZh;
+        fsBadge.classList.remove('hidden');
+      } else {
+        fsBadge.classList.add('hidden');
+      }
+      document.getElementById('zoom-fs-modal').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function initZoomGestures() {
+      const vp = document.getElementById('zoom-viewport');
+      const start = (x, y) => { zoomState.dragging = true; zoomState.startX = x - zoomState.x; zoomState.startY = y - zoomState.y; };
+      const move = (x, y) => { if (!zoomState.dragging) return; zoomState.x = x - zoomState.startX; zoomState.y = y - zoomState.startY; updateZoomTransform(); };
+      const end = () => { zoomState.dragging = false; };
+      vp.addEventListener('mousedown', e => start(e.clientX, e.clientY));
+      window.addEventListener('mousemove', e => move(e.clientX, e.clientY));
+      window.addEventListener('mouseup', end);
+      vp.addEventListener('touchstart', e => { if (e.touches.length === 1) start(e.touches[0].clientX, e.touches[0].clientY); });
+      vp.addEventListener('touchmove', e => { if (e.touches.length === 1) { e.preventDefault(); move(e.touches[0].clientX, e.touches[0].clientY); } }, { passive: false });
+      vp.addEventListener('touchend', end);
+    }
+
+    // --- 點餐大字報 ---
+    function renderPhraseFilters() {
+      document.getElementById('phrase-filters').innerHTML = PHRASE_CATEGORIES.map(c => `
+        <button onclick="selectPhraseCat('${c.id}')"
+          class="px-3.5 py-2 rounded-full text-xs font-bold whitespace-nowrap transition border ${
+            currentPhraseCat === c.id
+              ? 'bg-[#0F766E] text-white border-[#0F766E] shadow-sm'
+              : 'bg-white text-slate-600 border-slate-200'
+          }">${c.label}</button>
+      `).join('');
+    }
+
+    function selectPhraseCat(cat) {
+      currentPhraseCat = cat;
+      renderPhraseFilters();
+      renderPhrasesGrid();
+    }
+
+    function renderPhrasesGrid() {
+      const all = [...customPhrases, ...PHRASES_DATA].filter(p => p.cat === currentPhraseCat);
+      document.getElementById('phrases-grid').innerHTML = all.map(p => `
+        <button onclick='openGiantModal(${JSON.stringify({ mode: "single", thai: p.thai, zh: p.zh, phonetic: p.phonetic || "" })})'
+          class="bg-white hover:bg-teal-50/50 active:scale-95 transition text-left p-3.5 rounded-2xl border border-slate-200 shadow-sm flex flex-col justify-between min-h-[5.5rem]">
+          <span class="font-bold text-slate-900 text-sm leading-snug">${p.zh}</span>
+          <span class="font-thai text-[#0F766E] font-bold text-base mt-1.5 leading-tight">${p.thai}</span>
+        </button>
+      `).join('');
+    }
+
+    function openAddPhraseModal() {
+      document.getElementById('add-phrase-modal').classList.remove('hidden');
+    }
+
+    function saveNewPhrase() {
+      const cat = document.getElementById('new-ph-cat').value;
+      const zh = document.getElementById('new-ph-zh').value.trim();
+      const thai = document.getElementById('new-ph-thai').value.trim();
+      const phonetic = document.getElementById('new-ph-phonetic').value.trim();
+      if (!zh || !thai) return showToast('請填寫中文與泰文內容');
+      customPhrases.unshift({ id: 'cp-' + Date.now(), cat, zh, thai, phonetic });
+      localStorage.setItem('th2_phrases', JSON.stringify(customPhrases));
+      ['new-ph-zh', 'new-ph-thai', 'new-ph-phonetic'].forEach(id => document.getElementById(id).value = '');
+      closeModal('add-phrase-modal');
+      currentPhraseCat = cat;
+      renderPhraseFilters();
+      renderPhrasesGrid();
+      showToast('已加入自訂大字卡！');
+    }
+
+    // --- 全螢幕大字報彈窗與語音 ---
+    function openGiantModal(data) {
+      giantBaseData = data;
+      giantSelectedMods = [];
+      renderGiantContent();
+      document.getElementById('giant-modal').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function renderGiantContent() {
+      const area = document.getElementById('giant-content-area');
+      const showMods = giantBaseData.mode === 'dish' || giantBaseData.mode === 'order';
+      document.getElementById('giant-mods-wrap').classList.toggle('hidden', !showMods);
+
+      const modThaiStr = giantSelectedMods.map(id => ORDER_MODIFIERS.find(m => m.id === id)?.thai).filter(Boolean).join(' / ');
+      const modZhStr = giantSelectedMods.map(id => ORDER_MODIFIERS.find(m => m.id === id)?.zh).filter(Boolean).join('、');
+
+      if (giantBaseData.mode === 'order') {
+        area.innerHTML = `
+          <p class="text-xs font-bold uppercase tracking-widest opacity-70">สั่งอาหารครับ（我要點這些）</p>
+          <div class="space-y-3 max-w-md mx-auto">
+            ${giantBaseData.items.map(it => `
+              <div class="border-b border-current/15 pb-3 text-left">
+                <div class="flex items-baseline justify-between gap-2">
+                  <span class="font-thai text-3xl sm:text-4xl font-extrabold leading-tight">${it.thai}</span>
+                  <span class="text-2xl font-black text-[#F97316] shrink-0">× ${it.qty}</span>
+                </div>
+                <p class="text-sm opacity-75 mt-1">${it.chinese}</p>
+              </div>
+            `).join('')}
+          </div>
+          ${modThaiStr ? `<div class="pt-2"><p class="font-thai text-3xl font-extrabold text-[#F97316]">${modThaiStr}</p><p class="text-xs opacity-75 mt-1">（${modZhStr}）</p></div>` : ''}
+        `;
+      } else {
+        const qtyBadge = giantBaseData.mode === 'dish' ? `<span class="inline-block bg-[#F97316] text-white font-black px-3.5 py-1 rounded-xl text-xl mb-2">เอา ${giantBaseData.qty} ที่ครับ（× ${giantBaseData.qty}）</span>` : '';
+        area.innerHTML = `
+          ${qtyBadge}
+          <p class="font-thai text-5xl sm:text-6xl font-extrabold leading-snug break-words px-2">${giantBaseData.thai}</p>
+          ${modThaiStr ? `<p class="font-thai text-3xl font-extrabold text-[#F97316] pt-2">+ ${modThaiStr}</p>` : ''}
+          <p class="text-lg font-bold opacity-85 pt-2">${giantBaseData.zh}${modZhStr ? `（${modZhStr}）` : ''}</p>
+          ${giantBaseData.phonetic ? `<p class="text-sm opacity-70 bg-white/10 inline-block px-3 py-1 rounded-lg">諧音：${giantBaseData.phonetic}</p>` : ''}
+        `;
+      }
+
+      if (showMods) {
+        document.getElementById('giant-mods-list').innerHTML = ORDER_MODIFIERS.map(m => {
+          const active = giantSelectedMods.includes(m.id);
+          return `<button onclick="toggleGiantMod('${m.id}')" class="px-3 py-1.5 rounded-xl text-xs font-bold border transition ${
+            active ? 'bg-[#F97316] text-white border-[#F97316]' : 'bg-white/10 border-white/25'
+          }">${m.zh}</button>`;
+        }).join('');
+      }
+    }
+
+    function toggleGiantMod(modId) {
+      if (giantSelectedMods.includes(modId)) giantSelectedMods = giantSelectedMods.filter(x => x !== modId);
+      else giantSelectedMods.push(modId);
+      renderGiantContent();
+    }
+
+    function toggleGiantTheme() {
+      giantThemeDark = !giantThemeDark;
+      const modal = document.getElementById('giant-modal');
+      const label = document.getElementById('giant-theme-label');
+      if (giantThemeDark) {
+        modal.classList.remove('bg-[#F8F7F4]', 'text-slate-950');
+        modal.classList.add('bg-slate-950', 'text-white');
+        label.textContent = '切換白底黑字';
+      } else {
+        modal.classList.remove('bg-slate-950', 'text-white');
+        modal.classList.add('bg-[#F8F7F4]', 'text-slate-950');
+        label.textContent = '切換深色高對比';
+      }
+    }
+
+    function speakGiantText() {
+      if (!giantBaseData) return;
+      const modThai = giantSelectedMods.map(id => ORDER_MODIFIERS.find(m => m.id === id)?.thai).filter(Boolean).join(' ');
+      let text = '';
+      if (giantBaseData.mode === 'order') text = giantBaseData.items.map(it => `${it.thai} ${it.qty} ที่`).join(' และ ') + ' ' + modThai + ' ครับ';
+      else if (giantBaseData.mode === 'dish') text = `เอา ${giantBaseData.thai} ${giantBaseData.qty} ที่ ${modThai} ครับ`;
+      else text = giantBaseData.thai;
+      speakThai(text);
+    }
+
+    function speakThai(text) {
+      if (!text) return;
+      if (!('speechSynthesis' in window)) return showToast('此瀏覽器不支援語音朗讀');
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = 'th-TH';
+      utter.rate = 0.9;
+      window.speechSynthesis.speak(utter);
+    }
+
+    // =========================================================================
+    // 9. TAB 4: 匯率、中泰翻譯、行前打包清單
+    // =========================================================================
+    function updateExchangeRate(val) {
+      const r = parseFloat(val);
+      if (!r || r <= 0) return;
+      exchangeRate = r;
+      localStorage.setItem('th2_rate', r);
+      const thb = document.getElementById('tool-thb').value;
+      if (thb) convertCurrency('thb', thb);
+      showToast(`匯率已更新為 1 THB = ${r} TWD`);
+    }
+
+    function convertCurrency(from, val) {
+      const num = parseFloat(val);
+      const thbEl = document.getElementById('tool-thb');
+      const twdEl = document.getElementById('tool-twd');
+      if (isNaN(num)) {
+        if (from === 'thb') twdEl.value = '';
+        else thbEl.value = '';
+        return;
+      }
+      if (from === 'thb') twdEl.value = Math.round(num * exchangeRate);
+      else thbEl.value = Math.round(num / exchangeRate);
+    }
+
+    function quickThb(amount) {
+      const thbEl = document.getElementById('tool-thb');
+      thbEl.value = amount;
+      convertCurrency('thb', amount);
+    }
+
+    function setPoliteGender(g) {
+      politeGender = g;
+      document.getElementById('gender-m').className = g === 'male' ? 'px-2 py-1 rounded-md bg-[#0F766E] text-white' : 'px-2 py-1 rounded-md text-slate-600';
+      document.getElementById('gender-f').className = g === 'female' ? 'px-2 py-1 rounded-md bg-[#0F766E] text-white' : 'px-2 py-1 rounded-md text-slate-600';
+    }
+
+    function startVoiceInput() {
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRec) return showToast('此瀏覽器不支援語音輸入，請直接打字');
+      const rec = new SpeechRec();
+      rec.lang = 'zh-TW';
+      rec.onstart = () => showToast('請開始說中文...');
+      rec.onresult = e => {
+        const transcript = e.results[0][0].transcript;
+        document.getElementById('translate-input').value = transcript;
+        showToast('語音辨識完成！');
+      };
+      rec.onerror = () => showToast('語音輸入失敗或未授權麥克風');
+      rec.start();
+    }
+
+    async function runAiTranslate() {
+      const text = document.getElementById('translate-input').value.trim();
+      if (!text) return showToast('請先輸入想翻譯的中文');
+      const btn = document.getElementById('translate-submit-btn');
+      btn.disabled = true;
+      btn.textContent = 'AI 翻譯中...';
+
+      try {
+        const particle = politeGender === 'male' ? 'ครับ (男性禮貌語助詞)' : 'ค่ะ (女性禮貌語助詞)';
+        const prompt = `將以下繁體中文翻譯成自然道地、有禮貌的泰國口語（結尾請使用 ${particle}）。嚴格回傳 JSON：{"thai": "泰文", "phonetic": "簡單中文諧音發音提示"}。\n中文：${text}`;
+        const data = await callGeminiAPI({
+          contents: [{ role: 'user', parts: [{ text: prompt }] }],
+          generationConfig: { responseMimeType: 'application/json' }
+        });
+        let raw = data?.candidates?.[0]?.content?.parts?.[0]?.text || '{}';
+        raw = raw.replace(/```json/gi, '').replace(/```/g, '').trim();
+        const res = JSON.parse(raw);
+        currentTranslateResult = { thai: res.thai || '', zh: text, phonetic: res.phonetic || '' };
+        document.getElementById('translate-res-thai').textContent = currentTranslateResult.thai;
+        document.getElementById('translate-res-phonetic').textContent = '諧音參考：' + (currentTranslateResult.phonetic || '可點右上角直接朗讀');
+        document.getElementById('translate-result-card').classList.remove('hidden');
+      } catch (err) {
+        showToast('翻譯失敗，請檢查網路或於右上角設定 API Key');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '翻譯成道地泰文';
+      }
+    }
+
+    // --- 行前打包清單 ---
+    function renderPackingList() {
+      const total = packingList.length;
+      const doneCount = packingList.filter(p => p.done).length;
+      const pct = total === 0 ? 0 : Math.round((doneCount / total) * 100);
+      document.getElementById('pack-progress-text').textContent = `${doneCount} / ${total} (${pct}%)`;
+      document.getElementById('pack-progress-bar').style.width = `${pct}%`;
+
+      const cats = ['證件與金錢', '3C 配件', '常備藥品', '生活日用'];
+      document.getElementById('packing-list-container').innerHTML = cats.map(cat => {
+        const items = packingList.filter(p => p.cat === cat);
+        if (items.length === 0) return '';
+        return `
+          <div class="space-y-1.5">
+            <h3 class="text-xs font-black text-teal-800 px-1">${cat}</h3>
+            <div class="space-y-1.5">
+              ${items.map(it => `
+                <div class="flex items-center justify-between gap-2 bg-[#F8F7F4] px-3 py-2.5 rounded-xl border border-slate-200/70">
+                  <label class="flex items-center gap-2.5 flex-1 cursor-pointer">
+                    <input type="checkbox" ${it.done ? 'checked' : ''} onchange="togglePack('${it.id}')" class="w-4 h-4 accent-[#0F766E] rounded" />
+                    <span class="text-xs font-bold ${it.done ? 'line-through text-slate-400' : 'text-slate-800'}">${it.text}</span>
+                  </label>
+                  <button onclick="deletePack('${it.id}')" class="text-slate-400 hover:text-rose-500 p-1">
+                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                  </button>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      }).join('');
+      lucide.createIcons();
+    }
+
+    function togglePack(id) {
+      packingList = packingList.map(p => p.id === id ? { ...p, done: !p.done } : p);
+      localStorage.setItem('th2_packing', JSON.stringify(packingList));
+      renderPackingList();
+    }
+
+    function addPackingItem() {
+      const cat = document.getElementById('new-pack-cat').value;
+      const input = document.getElementById('new-pack-input');
+      const text = input.value.trim();
+      if (!text) return;
+      packingList.push({ id: 'pk-' + Date.now(), cat, text, done: false });
+      localStorage.setItem('th2_packing', JSON.stringify(packingList));
+      input.value = '';
+      renderPackingList();
+    }
+
+    function deletePack(id) {
+      packingList = packingList.filter(p => p.id !== id);
+      localStorage.setItem('th2_packing', JSON.stringify(packingList));
+      renderPackingList();
+    }
+
+    function resetPackingList() {
+      packingList = DEFAULT_PACKING.map(p => ({ ...p, done: false }));
+      localStorage.setItem('th2_packing', JSON.stringify(packingList));
+      renderPackingList();
+      showToast('已重設為預設打包清單');
+    }
+
+    // =========================================================================
+    // 10. 設定、字體大小與 JSON 同步
+    // =========================================================================
+    function openSettingsModal() {
+      document.getElementById('settings-modal').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function setFontSizeMode(mode, silent = false) {
+      localStorage.setItem('th2_font', mode);
+      document.documentElement.classList.toggle('large-font', mode === 'lg');
+      const stdBtn = document.getElementById('font-std-btn');
+      const lgBtn = document.getElementById('font-lg-btn');
+      if (mode === 'lg') {
+        lgBtn.className = 'py-2 rounded-xl text-xs font-bold border border-[#0F766E] bg-[#0F766E] text-white';
+        stdBtn.className = 'py-2 rounded-xl text-xs font-bold border border-slate-200 bg-slate-50 text-slate-700';
+      } else {
+        stdBtn.className = 'py-2 rounded-xl text-xs font-bold border border-[#0F766E] bg-[#0F766E] text-white';
+        lgBtn.className = 'py-2 rounded-xl text-xs font-bold border border-slate-200 bg-slate-50 text-slate-700';
+      }
+      if (!silent) showToast(mode === 'lg' ? '已切換為長輩大字模式' : '已切換為標準字體');
+    }
+
+    function saveCustomApiKey() {
+      const key = document.getElementById('custom-api-key').value.trim();
+      localStorage.setItem('th2_api_key', key);
+      showToast(key ? '已儲存 Gemini API Key' : '已清除自訂 Key');
+    }
+
+    function exportUserData() {
+      const data = { exchangeRate, itineraryData, customPhrases, packingList };
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'thai_helper_v2_backup.json';
+      a.click();
+      showToast('已匯出同步備份檔！');
+    }
+
+    function importUserData(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        try {
+          const data = JSON.parse(e.target.result);
+          if (data.exchangeRate) { exchangeRate = data.exchangeRate; localStorage.setItem('th2_rate', exchangeRate); document.getElementById('tool-rate-input').value = exchangeRate; }
+          if (data.itineraryData) { itineraryData = data.itineraryData; localStorage.setItem('th2_itinerary', JSON.stringify(itineraryData)); }
+          if (data.customPhrases) { customPhrases = data.customPhrases; localStorage.setItem('th2_phrases', JSON.stringify(customPhrases)); }
+          if (data.packingList) { packingList = data.packingList; localStorage.setItem('th2_packing', JSON.stringify(packingList)); }
+          renderItinerary();
+          renderPhrasesGrid();
+          renderPackingList();
+          closeModal('settings-modal');
+          showToast('資料還原同步成功！');
+        } catch {
+          showToast('備份檔格式錯誤');
+        }
+      };
+      reader.readAsText(file);
+    }
+  </script>
+</body>
+</html>
